@@ -1,6 +1,6 @@
 ﻿# NEXORA — Regras de Negócio
 
-**Versão:** 1.0
+**Versão:** 1.1
 **Status:** Regras aprovadas para implementação
 
 ---
@@ -12,6 +12,8 @@
 3. Centralizar cálculos financeiros para manter consistência entre módulos.
 4. Registrar alterações relevantes com histórico e justificativa.
 5. Não permitir que cancelamentos e devoluções reduzam o faturamento duas vezes.
+6. Diferenciar valores originais, valores calculados e valores efetivamente considerados nos indicadores.
+7. Quando houver dúvida sobre a composição de um valor, preservar o original e solicitar conferência manual.
 
 ## 2. Vendas
 
@@ -25,22 +27,30 @@
 
 ### 2.2. Valor original e itens
 
-- Preservar o valor total informado no documento original.
+- Preservar exatamente o valor total informado no documento original.
 - Calcular separadamente a soma dos itens.
 - Sinalizar divergências entre os valores.
 - Nunca corrigir automaticamente o valor original.
 - Em vendas manuais, calcular o total pelos itens.
 - Permitir ajuste manual justificado quando necessário.
+- Diferenciar o valor original informado do valor calculado pelo sistema.
+- Não presumir que o valor original corresponde ao total bruto dos produtos.
 
 ### 2.3. Descontos
 
 - Descontos individuais serão registrados nos respectivos itens.
 - Descontos gerais serão registrados no cabeçalho da venda.
 - Quando não houver informação sobre a distribuição do desconto geral, não realizar rateio artificial entre produtos.
+- Preservar o valor original do documento mesmo quando ele já incluir descontos.
+- Não subtrair novamente descontos que já estejam incorporados ao valor original.
+- Quando não for possível determinar se um desconto já está incluído no total, manter o valor original como referência e não aplicar desconto adicional automaticamente.
+- Divergências ou dúvidas sobre a composição dos valores deverão ser sinalizadas para conferência manual.
+- Nenhuma correção ou redistribuição financeira deverá ocorrer silenciosamente.
 
 ### 2.4. Correções
 
 Toda correção deverá preservar:
+
 - Valor original.
 - Valor corrigido.
 - Campo alterado.
@@ -79,7 +89,10 @@ O cancelamento deverá atualizar os valores vigentes sem apagar o documento orig
 - Uma venda poderá possuir várias devoluções.
 - A identificação da venda original poderá ser feita posteriormente.
 - Sugestões de vínculo serão apresentadas para confirmação humana.
-- Devoluções pendentes de identificação poderão entrar nos indicadores financeiros, desde que não haja dupla contabilização.
+- Devoluções sem vínculo poderão entrar nos indicadores financeiros quando o valor estiver confirmado.
+- Devoluções sem vínculo deverão aparecer identificadas separadamente nos indicadores.
+- Quando a venda original for identificada posteriormente, o vínculo deverá ser registrado sem gerar uma segunda dedução financeira.
+- A identificação posterior não deverá apagar o histórico da devolução.
 
 ### 4.1. Limites
 
@@ -100,27 +113,39 @@ O cancelamento deverá atualizar os valores vigentes sem apagar o documento orig
 
 ## 5. Faturamento líquido
 
-O cálculo deverá considerar:
+O faturamento líquido deverá considerar vendas válidas, descontos, devoluções e cancelamentos, conforme os valores disponíveis e sem contabilizar duas vezes a mesma redução.
 
-**Faturamento líquido = vendas válidas - descontos - devoluções - cancelamentos**, conforme os valores disponíveis e sem contabilizar duas vezes a mesma redução.
+Regras:
 
-Cancelamentos e devoluções serão eventos distintos:
-- Cancelamento representa a invalidação total ou parcial de uma venda.
-- Devolução representa o retorno de produto ou valor após uma venda.
+- O valor original do documento deverá permanecer preservado.
+- Descontos já incorporados ao valor original não poderão ser subtraídos novamente.
+- Quando não for possível determinar se um desconto está incluído, não aplicar desconto adicional automaticamente.
+- Divergências deverão ser sinalizadas para conferência.
+- Devoluções com valores confirmados poderão ser consideradas mesmo sem vínculo com uma venda, desde que identificadas separadamente.
+- Uma devolução posteriormente vinculada não poderá gerar nova dedução.
+- Cancelamentos e devoluções serão eventos distintos.
+
+Cancelamento representa a invalidação total ou parcial de uma venda.
+
+Devolução representa o retorno de produto ou valor após uma venda.
 
 Quando uma operação já tiver sido refletida no valor vigente da venda, não poderá ser deduzida novamente.
+
+A implementação deverá distinguir os valores originais, os valores vigentes e os ajustes financeiros para garantir que cada evento seja contabilizado uma única vez.
 
 ## 6. Reimportação
 
 Ao importar novamente um arquivo, o sistema deverá comparar os registros existentes.
 
 Classificações:
+
 - Sem alterações.
 - Com alterações.
 - Novos registros.
 - Registros ausentes no novo arquivo.
 
 Regras:
+
 - Registros sem alterações serão mantidos.
 - Alterações serão apresentadas para revisão.
 - Novos registros serão apresentados para inclusão.
@@ -134,6 +159,7 @@ A comparação deverá considerar mais de um identificador quando necessário, c
 ## 7. Fechamento mensal
 
 Estados:
+
 - Aberto.
 - Em conferência.
 - Fechado.
@@ -143,6 +169,7 @@ Enquanto estiver aberto, o período aceitará importações, correções, devolu
 O fechamento deverá preservar os valores consolidados.
 
 Alterações posteriores exigirão retificação:
+
 - Preservar o fechamento original.
 - Registrar o ajuste.
 - Exigir motivo.
@@ -152,6 +179,7 @@ Alterações posteriores exigirão retificação:
 ## 8. Consistência entre módulos
 
 Alterações financeiras deverão refletir corretamente em:
+
 - Faturamento líquido.
 - Base de comissão.
 - Comissão estimada.
@@ -166,6 +194,7 @@ Os cálculos deverão utilizar regras centralizadas, sem duplicação de lógica
 ## 9. Auditoria
 
 Operações críticas deverão registrar:
+
 - Usuário responsável.
 - Tipo de operação.
 - Registro afetado.
@@ -181,6 +210,10 @@ A auditoria deverá preservar o histórico e possuir acesso controlado.
 - Venda sem cliente é permitida.
 - Divergência entre total e itens é sinalizada.
 - Desconto geral não é distribuído artificialmente.
+- Desconto já incluído no valor original não é descontado novamente.
+- Dúvida sobre inclusão de desconto mantém o valor original como referência.
+- Devolução sem vínculo com valor confirmado entra nos indicadores e aparece separadamente.
+- Vinculação posterior de devolução não gera dedução duplicada.
 - Devolução não excede o saldo disponível.
 - Cancelamento parcial não invalida itens restantes.
 - Vários cancelamentos parciais respeitam o saldo.
@@ -189,10 +222,6 @@ A auditoria deverá preservar o histórico e possuir acesso controlado.
 - Reimportação não duplica vendas.
 - Registros ausentes não são excluídos automaticamente.
 - Fechamento mensal não é alterado silenciosamente.
-
----
-
-**Documento relacionado:** DATABASE.md.
 
 ## 11. Concorrência e integridade financeira
 
@@ -211,16 +240,15 @@ Implementar bloqueio de linha utilizando `SELECT ... FOR UPDATE`, ou mecanismo e
 
 As validações deverão ocorrer no banco, não apenas na interface.
 
+## 12. Orçamentos e conversões
 
-## 11. Orçamentos e conversões
-
-### 11.1. Aprovação e geração de vendas
+### 12.1. Aprovação e geração de vendas
 
 - Aprovar um orçamento não cria uma venda automaticamente.
 - A venda somente será registrada quando a operação comercial realmente acontecer.
 - A venda poderá ser vinculada posteriormente ao orçamento correspondente.
 
-### 11.2. Conversões
+### 12.2. Conversões
 
 - Uma venda poderá converter vários orçamentos.
 - Um orçamento poderá ser convertido em várias vendas.
@@ -228,34 +256,43 @@ As validações deverão ocorrer no banco, não apenas na interface.
 - O controle deverá considerar valores, produtos e quantidades.
 - O sistema deverá impedir conversões acima do saldo disponível.
 - Cada conversão deverá identificar o orçamento, a versão e os itens correspondentes.
+- O saldo deverá ser controlado individualmente por item, produto e quantidade.
+- A validação deverá ocorrer no banco de dados, dentro de uma operação transacional.
+- Operações simultâneas não poderão consumir o mesmo saldo disponível.
 
-### 11.3. Diferenças de preço
+Exemplo:
+
+Um orçamento possui 10 unidades de determinado produto. Uma primeira venda converte 6 unidades. O saldo disponível passa a ser de 4 unidades.
+
+Uma segunda conversão não poderá ultrapassar essas 4 unidades, mesmo que outra operação esteja sendo executada simultaneamente.
+
+### 12.3. Diferenças de preço
 
 - O preço original do orçamento será preservado.
 - A venda registrará o preço efetivamente praticado.
 - Diferenças serão sinalizadas para conferência.
 - A conversão não alterará automaticamente os preços do orçamento.
 
-### 11.4. Validade
+### 12.4. Validade
 
 - Orçamentos vencidos poderão ser convertidos mediante confirmação.
 - O sistema registrará que a conversão ocorreu após o vencimento.
 - A validade vencida não bloqueará uma venda real.
 
-### 11.5. Saldo não convertido
+### 12.5. Saldo não convertido
 
 - O saldo restante poderá ser encerrado como não convertido.
 - O encerramento exigirá motivo.
 - Conversões anteriores permanecerão preservadas.
 - O orçamento não será considerado totalmente convertido quando houver saldo encerrado sem conversão.
 
-### 11.6. Recusa e reabertura
+### 12.6. Recusa e reabertura
 
 - Orçamentos recusados poderão ser reabertos manualmente.
 - O motivo da recusa será preservado.
 - O histórico de etapas e alterações não será apagado.
 
-### 11.7. Controle de versões
+### 12.7. Controle de versões
 
 - Alterações durante a elaboração não exigem nova versão.
 - Após o envio, alterações comerciais relevantes gerarão nova versão.
@@ -264,10 +301,13 @@ As validações deverão ocorrer no banco, não apenas na interface.
 - Somente versões aceitas poderão ser convertidas.
 - Cada conversão deverá apontar para a versão correspondente.
 
-### 11.8. Alterações após conversão parcial
+### 12.8. Alterações após conversão parcial
 
 - Vendas já realizadas permanecerão vinculadas às versões originais.
 - Uma nova versão poderá alterar somente o saldo ainda não convertido.
 - Produtos e quantidades já convertidos não poderão ser convertidos novamente.
 - O histórico das versões anteriores será preservado.
 
+---
+
+**Documento relacionado:** `DATABASE.md`.
