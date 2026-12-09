@@ -1,174 +1,165 @@
 ﻿# NEXORA — Modelo de Dados
 
-**Versão:** 1.0
-**Banco:** PostgreSQL
-**Plataforma:** Supabase
-**Identificadores:** UUID
-**Status:** Modelo conceitual aprovado para revisão
+**Versão:** 2.0  
+**Banco:** PostgreSQL  
+**Plataforma:** Supabase  
+**Identificadores:** UUID  
+**Status:** Modelo conceitual consolidado — pendente de implementação e validação técnica
 
 ---
 
 ## 1. Objetivo
 
-Definir a estrutura lógica do banco de dados da NEXORA, suas entidades, relacionamentos, restrições e regras de integridade.
+Definir a estrutura lógica do banco de dados da NEXORA, estabelecendo entidades, relacionamentos, regras de integridade, isolamento entre usuários, segurança e preservação histórica.
 
-Este documento será a referência para a criação das migrações SQL.
+Este documento orienta a implementação futura do banco PostgreSQL no Supabase.
 
-O modelo deverá garantir:
-- Integridade dos dados.
-- Isolamento entre usuários.
-- Histórico comercial e financeiro.
-- Rastreabilidade de alterações.
-- Consistência dos cálculos.
-- Capacidade de evolução.
+Não representa ainda um conjunto de migrations ou scripts SQL.
 
 ## 2. Princípios do banco
 
-1. PostgreSQL como banco relacional.
-2. UUID como identificador primário.
-3. Banco compartilhado com isolamento lógico por usuário.
-4. RLS obrigatório para dados privados.
-5. Chaves estrangeiras para garantir relacionamentos.
-6. Índices nas consultas frequentes.
-7. Exclusão lógica quando houver necessidade de preservar histórico.
-8. Auditoria de operações críticas.
-9. Integridade financeira.
-10. Evitar duplicação desnecessária de informações.
+- PostgreSQL como banco principal.
+- UUID como identificador padrão.
+- Isolamento dos dados privados por usuário.
+- Integridade referencial garantida pelo banco.
+- Valores financeiros armazenados em centavos.
+- Quantidades armazenadas com precisão decimal.
+- Histórico preservado em operações relevantes.
+- Exclusões lógicas para cadastros comuns.
+- Operações financeiras corrigidas por eventos auditáveis.
+- Regras críticas validadas no servidor e no PostgreSQL.
+- RLS habilitado nas tabelas privadas.
+- Nenhuma credencial ou segredo armazenado em logs.
+- Dados originais importados preservados.
 
 ## 3. Convenções
 
-### Identificadores
+### 3.1. Identificadores e relacionamentos
 
-- Chaves primárias: `id UUID`.
-- Relacionamentos: UUID com chave estrangeira.
-- Identificadores externos nunca substituirão o UUID interno.
+- `id`: UUID, chave primária.
+- `user_id`: UUID do proprietário dos dados privados.
+- Relacionamentos privados devem considerar o usuário proprietário.
+- Chaves estrangeiras compostas devem impedir referências entre usuários diferentes.
 
-### Datas
+### 3.2. Datas
 
 - `created_at`: criação.
 - `updated_at`: última atualização.
 - `deleted_at`: exclusão lógica, quando aplicável.
-- Datas e horários armazenados de maneira consistente, utilizando `timestamptz` quando representarem instantes.
+- Datas e horários devem considerar o fuso configurado pelo usuário.
+- Registros históricos devem preservar o momento real da operação.
 
-A aplicação utilizará o fuso horário configurado pelo usuário, inicialmente `America/Sao_Paulo`.
+### 3.3. Valores financeiros
 
-### Usuários
+- Valores monetários em centavos, utilizando tipos inteiros adequados.
+- Não utilizar `FLOAT` ou `REAL` para valores financeiros.
+- Cálculos devem utilizar precisão decimal.
+- Arredondamento convencional de meio para cima, na etapa definida pela regra financeira.
+- Total de documentos calculado pela soma dos itens já arredondados.
+- A regra de cálculo deve ser centralizada no servidor.
 
-Tabelas privadas deverão possuir `user_id UUID` associado ao usuário proprietário, salvo entidades auxiliares justificadamente globais.
+### 3.4. Quantidades
 
-### Valores financeiros
+Utilizar `NUMERIC(18,4)` para quantidades.
 
-- Valores monetários serão armazenados em centavos utilizando `BIGINT` ou estratégia decimal equivalente devidamente justificada.
-- Percentuais terão precisão definida.
-- Cálculos e arredondamentos serão centralizados.
-- Não utilizar `FLOAT` ou `REAL` para valores monetários.
+Não utilizar `FLOAT` ou `REAL`.
 
-### Exclusão
+### 3.5. Exclusões
 
-A exclusão física não será utilizada indiscriminadamente.
+Cadastros comuns podem utilizar exclusão lógica e lixeira de 30 dias.
 
-Registros financeiros, históricos e auditorias deverão preservar sua integridade.
+Vendas, devoluções, cancelamentos e fechamentos financeiros não devem ser excluídos pela lixeira comum.
 
-Relacionamentos não deverão utilizar `ON DELETE CASCADE` sem justificativa explícita.
+---
 
-## 4. Núcleo 1 — Usuários e segurança
+## 4. Usuários e segurança
 
-### 4.1. profiles
+### 4.1. `profiles`
 
-Finalidade: armazenar informações complementares do usuário autenticado.
-
-Campos principais:
-- id UUID, associado ao identificador de autenticação.
-- display_name.
-- avatar_url.
-- phone.
-- created_at.
-- updated_at.
-
-### 4.2. user_preferences
-
-Finalidade: preferências individuais.
+Perfil associado ao Supabase Auth.
 
 Campos:
-- id.
-- user_id.
-- theme.
-- timezone.
-- locale.
-- date_format.
-- time_format.
-- text_size.
-- contrast_preference.
-- created_at.
-- updated_at.
+- `id`: UUID, PK e FK para `auth.users.id`.
+- `display_name`.
+- `avatar_url`.
+- `phone`.
+- `created_at`.
+- `updated_at`.
 
-### 4.3. user_settings
+### 4.2. `user_preferences`
 
-Finalidade: configurações comerciais e operacionais.
+Preferências visuais e regionais.
 
 Campos:
-- id.
-- user_id.
-- default_goal_amount.
-- default_commission_rate.
-- work_schedule.
-- notification_settings.
-- created_at.
-- updated_at.
+- `user_id`: UUID, PK e FK para `auth.users.id`.
+- `theme`.
+- `timezone`.
+- `locale`.
+- `date_format`.
+- `time_format`.
+- `text_size`.
+- `contrast_preference`.
+- `created_at`.
+- `updated_at`.
 
-### 4.4. user_sessions
+Um registro por usuário.
 
-Finalidade: informações complementares de gerenciamento de sessões e dispositivos, quando suportadas pela integração de autenticação.
+### 4.3. `user_settings`
 
-Não substituirá os mecanismos de segurança e revogação de sessão do provedor de autenticação.
-
-### 4.5. security_events
-
-Finalidade: registrar eventos relevantes de segurança.
+Configurações comerciais pessoais.
 
 Campos:
-- id.
-- user_id.
-- event_type.
-- description.
-- metadata limitada e não sensível.
-- created_at.
+- `user_id`: UUID, PK e FK para `auth.users.id`.
+- `default_goal_amount`.
+- `default_commission_rate`.
+- `work_schedule`.
+- `notification_settings`.
+- `created_at`.
+- `updated_at`.
 
-Não armazenar senhas, tokens ou credenciais.
+Os valores padrão não substituem as metas e regras de comissão mensais.
 
-## 5. Núcleo 2 — Clientes
+### 4.4. `security_events`
 
-### 5.1. customers
-
-Finalidade: cadastro principal de clientes.
+Eventos relevantes de segurança.
 
 Campos:
-- id.
-- user_id.
-- person_type: individual ou business.
-- document_number, quando informado.
-- name.
-- trade_name.
-- commercial_segment_id.
-- status.
-- estimated_potential.
-- preferred_brands.
-- payment_preferences.
-- credit_limit.
-- notes.
-- purchase_frequency_days.
-- frequency_adjusted_manually.
-- created_at.
-- updated_at.
-- deleted_at.
+- `id`.
+- `user_id`.
+- `event_type`.
+- `description`.
+- `metadata`.
+- `created_at`.
 
-O limite de crédito será apenas uma informação comercial. Não representa controle financeiro ou concessão de crédito.
+A metadata deve ser limitada e não poderá armazenar senhas, tokens ou credenciais.
 
-### 5.2. commercial_segments
+### 4.5. Sessões
 
-Finalidade: classificação comercial dos clientes.
+O gerenciamento de sessões ficará sob responsabilidade do Supabase Auth.
 
-Segmentos iniciais:
+A tabela personalizada `user_sessions` não fará parte do modelo inicial.
+
+Caso futuramente seja necessário armazenar metadados de dispositivos, isso deverá ocorrer sem copiar tokens ou credenciais de sessão.
+
+---
+
+## 5. Clientes
+
+### 5.1. `commercial_segments`
+
+Segmentos comerciais globais e personalizados.
+
+Campos:
+- `id`.
+- `user_id`: nulo para segmentos globais; preenchido para personalizados.
+- `name`.
+- `normalized_name`.
+- `is_system`.
+- `status`.
+- `created_at`.
+- `updated_at`.
+
+Segmentos globais iniciais:
 - Oficina.
 - Funilaria e pintura.
 - Indústria.
@@ -178,977 +169,1264 @@ Segmentos iniciais:
 - Consumidor final.
 - Outros.
 
-A classificação de pessoa física ou jurídica será independente do segmento.
+Regras:
+- Segmentos globais podem ser utilizados por qualquer usuário.
+- Segmentos personalizados pertencem exclusivamente ao usuário criador.
+- Segmentos globais protegidos não podem ser modificados por usuários comuns.
+- O banco deve impedir referências a segmentos personalizados de outros usuários.
+- A unicidade dos nomes deve respeitar o escopo global ou individual.
 
-### 5.3. customer_contacts
+### 5.2. `customers`
 
-Finalidade: armazenar múltiplos contatos por cliente.
-
-Campos:
-- id.
-- user_id.
-- customer_id.
-- name.
-- role.
-- phone.
-- email.
-- is_primary.
-- notes.
-- created_at.
-- updated_at.
-
-### 5.4. customer_addresses
-
-Finalidade: armazenar múltiplos endereços.
+Cadastro principal de clientes.
 
 Campos:
-- id.
-- user_id.
-- customer_id.
-- label.
-- postal_code.
-- street.
-- number.
-- complement.
-- neighborhood.
-- city.
-- state.
-- country.
-- latitude.
-- longitude.
-- is_primary.
-- created_at.
-- updated_at.
-
-### 5.5. customer_status_history
-
-Finalidade: preservar alterações relevantes de situação do cliente.
-
-Campos:
-- id.
-- user_id.
-- customer_id.
-- previous_status.
-- new_status.
-- reason.
-- changed_at.
-
-### 5.6. customer_merge_history
-
-Finalidade: registrar uniões manuais de cadastros duplicados.
-
-Campos:
-- id.
-- user_id.
-- source_customer_id.
-- target_customer_id.
-- reason.
-- merged_by.
-- merged_at.
-
-Nenhuma união será automática.
-
-Históricos e vínculos deverão ser preservados.
-
-## 6. Núcleo 3 — Produtos
-
-### 6.1. product_categories
-
-Finalidade: categorias personalizáveis.
-
-Campos:
-- id.
-- user_id.
-- name.
-- description.
-- status.
-- created_at.
-- updated_at.
-
-### 6.2. product_subcategories
-
-Finalidade: subcategorias vinculadas às categorias.
-
-Campos:
-- id.
-- user_id.
-- category_id.
-- name.
-- description.
-- status.
-- created_at.
-- updated_at.
-
-### 6.3. products
-
-Finalidade: catálogo de produtos.
-
-Campos:
-- id.
-- user_id.
-- category_id.
-- subcategory_id.
-- brand.
-- primary_code.
-- description.
-- unit.
-- additional_data.
-- status.
-- created_at.
-- updated_at.
-- deleted_at.
-
-### 6.4. product_codes
-
-Finalidade: códigos alternativos e suas origens.
-
-Campos:
-- id.
-- user_id.
-- product_id.
-- code.
-- origin.
-- is_primary.
-- created_at.
-
-Conflitos de códigos deverão exigir confirmação.
-
-Produtos descontinuados serão arquivados, preservando seus vínculos históricos.
-
-## 7. Núcleo 4 — Vendas e devoluções
-
-### 7.1. sales
-
-Finalidade: cabeçalho da venda.
-
-Campos:
-- id.
-- user_id.
-- customer_id, opcional.
-- sale_date.
-- original_document_number.
-- source_company.
-- source_system.
-- source_seller.
-- gross_amount_cents.
-- discount_amount_cents.
-- net_amount_cents.
-- status.
-- import_batch_id.
-- source_record_id.
-- created_at.
-- updated_at.
-
-Uma venda poderá existir sem cliente identificado e sem itens detalhados.
-
-Não deverá existir um cliente fictício compartilhado para representar todas as vendas sem identificação.
-
-### 7.2. sale_items
-
-Finalidade: produtos e quantidades pertencentes a uma venda.
-
-Campos:
-- id.
-- user_id.
-- sale_id.
-- product_id, opcional.
-- original_product_code.
-- description.
-- quantity.
-- unit_price_cents.
-- discount_amount_cents.
-- total_amount_cents.
-- created_at.
-- updated_at.
-
-Uma venda poderá possuir vários itens.
-
-O número de vendas será calculado pela quantidade de registros em sales, nunca pela quantidade de linhas em sale_items.
-
-### 7.3. sale_corrections
-
-Finalidade: registrar correções sem perder os valores originais.
-
-Campos:
-- id.
-- user_id.
-- sale_id.
-- field_name.
-- original_value.
-- corrected_value.
-- reason.
-- corrected_by.
-- corrected_at.
-
-Relatórios utilizarão o valor vigente. A auditoria preservará o histórico.
-
-### 7.4. returns
-
-Finalidade: representar ocorrências de devolução.
-
-Campos:
-- id.
-- user_id.
-- customer_id, quando identificado.
-- return_date.
-- status.
-- notes.
-- created_at.
-- updated_at.
-
-### 7.5. return_items
-
-Finalidade: representar cada item devolvido.
-
-Campos:
-- id.
-- user_id.
-- return_id.
-- sale_id, opcional.
-- sale_item_id, opcional.
-- product_id, opcional.
-- quantity.
-- amount_cents.
-- reason.
-- other_reason_description.
-- identification_status.
-- created_at.
-
-Motivos permitidos:
-- Produto incorreto.
-- Cor diferente da esperada.
-- Problema de qualidade.
-- Erro no pedido.
-- Desistência.
-- Quantidade maior que necessária.
-- Problema na aplicação.
-- Outros, com descrição obrigatória.
-
-Uma devolução poderá ser parcial ou total.
-
-A associação com venda anterior será sugerida, mas dependerá de confirmação humana.
-
-A quantidade devolvida não poderá ultrapassar a quantidade vendida, salvo correção autorizada e auditada.
-
-## 8. Núcleo 5 — Gestão comercial
-
-### 8.1. opportunities
-
-Finalidade: registrar possibilidades comerciais.
-
-Campos:
-- id.
-- user_id.
-- customer_id.
-- product_id, opcional.
-- category_id, opcional.
-- title.
-- need_description.
-- potential_amount_cents.
-- probability.
-- stage.
-- priority.
-- next_action.
-- next_action_date.
-- loss_reason.
-- loss_description.
-- created_at.
-- updated_at.
-- deleted_at.
-
-Uma oportunidade sempre deverá estar vinculada a um cliente cadastrado.
-
-### 8.2. opportunity_history
-
-Finalidade: preservar mudanças nas oportunidades.
-
-Campos:
-- id.
-- user_id.
-- opportunity_id.
-- previous_stage.
-- new_stage.
-- previous_priority.
-- new_priority.
-- reason.
-- changed_at.
-
-### 8.3. quotes
-
-Finalidade: cabeçalho dos orçamentos.
-
-Campos:
-- id.
-- user_id.
-- customer_id.
-- opportunity_id, opcional.
-- reference_number.
-- issue_date.
-- expiration_date.
-- total_amount_cents.
-- status.
-- notes.
-- created_at.
-- updated_at.
-
-### 8.4. quote_items
-
-Finalidade: itens de cada orçamento.
-
-Campos:
-- id.
-- user_id.
-- quote_id.
-- product_id, opcional.
-- description.
-- quantity.
-- unit_price_cents.
-- discount_amount_cents.
-- total_amount_cents.
-- created_at.
-- updated_at.
-
-### 8.5. quote_versions
-
-Finalidade: preservar versões e atualizações de orçamentos.
-
-Campos:
-- id.
-- user_id.
-- quote_id.
-- version_number.
-- snapshot_data.
-- total_amount_cents.
-- created_at.
-
-### 8.6. quote_sale_allocations
-
-Finalidade: relacionar orçamentos e vendas.
-
-Campos:
-- id.
-- user_id.
-- quote_id.
-- sale_id.
-- allocated_amount_cents.
-- created_at.
-
-Uma venda poderá corresponder a vários orçamentos.
-
-Um orçamento poderá ser convertido em várias vendas.
-
-O saldo deverá ser controlado para evitar conversões acima do valor disponível, respeitando as regras de negócio.
-
-## 9. Núcleo 6 — Relacionamento e agenda
-
-### 9.1. activities
-
-Finalidade: registrar atividades comerciais.
-
-Campos:
-- id.
-- user_id.
-- customer_id, opcional conforme o tipo.
-- contact_id, opcional.
-- activity_type.
-- title.
-- description.
-- scheduled_start.
-- scheduled_end.
-- completed_at.
-- result.
-- status.
-- next_action.
-- created_at.
-- updated_at.
-
-Tipos:
-- Ligação.
-- WhatsApp.
-- Visita.
-- Reunião.
-- Retorno de orçamento.
-- Pós-venda.
-- Outro.
-
-### 9.2. activity_reminders
-
-Finalidade: armazenar lembretes.
-
-Campos:
-- id.
-- user_id.
-- activity_id.
-- reminder_at.
-- status.
-- created_at.
-
-### 9.3. activity_reschedules
-
-Finalidade: registrar reagendamentos.
-
-Campos:
-- id.
-- user_id.
-- activity_id.
-- previous_start.
-- new_start.
-- previous_end.
-- new_end.
-- reason.
-- changed_at.
-
-### 9.4. routes
-
-Finalidade: roteiros de visitas.
-
-Campos:
-- id.
-- user_id.
-- title.
-- route_date.
-- start_address.
-- end_address.
-- status.
-- created_at.
-- updated_at.
-
-### 9.5. route_stops
-
-Finalidade: paradas de cada roteiro.
-
-Campos:
-- id.
-- user_id.
-- route_id.
-- customer_id.
-- address_id.
-- sequence_number.
-- estimated_arrival.
-- status.
-- visit_result.
-- notes.
-
-A organização de rotas deverá preservar a sequência escolhida pelo usuário e permitir alterações durante o dia.
-
-## 10. Núcleo 7 — Inteligência e financeiro
-
-### 10.1. monthly_goals
-
-Finalidade: metas mensais individuais.
-
-Campos:
-- id.
-- user_id.
-- reference_month.
-- goal_amount_cents.
-- created_at.
-- updated_at.
-
-Alterações de meta não deverão modificar meses anteriores.
-
-### 10.2. commission_rules
-
-Finalidade: regras de comissão e premiação.
-
-Campos:
-- id.
-- user_id.
-- name.
-- effective_from.
-- effective_until.
-- configuration.
-- status.
-- created_at.
-
-As faixas e condições serão documentadas em BUSINESS_RULES.md.
-
-### 10.3. monthly_closings
-
-Finalidade: fechamento mensal.
-
-Campos:
-- id.
-- user_id.
-- reference_month.
-- gross_amount_cents.
-- discounts_amount_cents.
-- returns_amount_cents.
-- net_amount_cents.
-- commission_base_cents.
-- estimated_commission_cents.
-- confirmed_commission_cents.
-- prize_amount_cents.
-- status.
-- closed_at.
-- created_at.
-- updated_at.
-
-Estados:
-- Aberto.
-- Em conferência.
-- Fechado.
-
-### 10.4. closing_adjustments
-
-Finalidade: registrar retificações posteriores ao fechamento.
-
-Campos:
-- id.
-- user_id.
-- closing_id.
-- adjustment_type.
-- amount_cents.
-- reason.
-- created_at.
-- created_by.
-
-Fechamentos não poderão ser alterados silenciosamente.
-
-### 10.5. radar_suggestions
-
-Finalidade: registrar sugestões comerciais do Radar.
-
-Campos:
-- id.
-- user_id.
-- customer_id.
-- product_id, opcional.
-- category_id, opcional.
-- title.
-- explanation.
-- suggested_action.
-- confidence_level.
-- status.
-- context_snapshot.
-- created_at.
-- updated_at.
-
-### 10.6. radar_feedback
-
-Finalidade: registrar avaliação das sugestões.
-
-Campos:
-- id.
-- user_id.
-- suggestion_id.
-- feedback_type.
-- comment.
-- created_at.
-
-### 10.7. priority_evaluations
-
-Finalidade: registrar avaliações de prioridade dos clientes e oportunidades.
-
-Campos:
-- id.
-- user_id.
-- customer_id, opcional.
-- opportunity_id, opcional.
-- score.
-- priority.
-- reasons.
-- evaluated_at.
-
-### 10.8. sales_forecasts
-
-Finalidade: registrar projeções comerciais.
-
-Campos:
-- id.
-- user_id.
-- reference_month.
-- projected_amount_cents.
-- confidence_level.
-- assumptions.
-- generated_at.
-
-## 11. Núcleo 8 — Governança e importações
-
-### 11.1. import_batches
-
-Finalidade: controlar lotes de importação.
-
-Campos:
-- id.
-- user_id.
-- import_type.
-- file_name.
-- file_hash.
-- status.
-- total_records.
-- processed_records.
-- error_records.
-- started_at.
-- finished_at.
-
-### 11.2. import_records
-
-Finalidade: controlar cada registro importado.
-
-Campos:
-- id.
-- user_id.
-- import_batch_id.
-- source_record_id.
-- target_record_id.
-- status.
-- original_data.
-- processed_data.
-- error_description.
-- created_at.
-
-### 11.3. import_conflicts
-
-Finalidade: registrar conflitos encontrados durante importações e reimportações.
-
-Campos:
-- id.
-- user_id.
-- import_batch_id.
-- import_record_id.
-- conflict_type.
-- existing_data.
-- incoming_data.
-- resolution.
-- resolved_by.
-- resolved_at.
-
-### 11.4. audit_logs
-
-Finalidade: registrar operações relevantes.
-
-Campos:
-- id.
-- user_id.
-- actor_id.
-- entity_type.
-- entity_id.
-- action.
-- previous_data.
-- new_data.
-- reason.
-- created_at.
-
-Acesso à auditoria deverá ser controlado e registros não poderão ser alterados pelo fluxo normal da aplicação.
-
-### 11.5. notifications
-
-Finalidade: central de notificações.
-
-Campos:
-- id.
-- user_id.
-- category.
-- priority.
-- title.
-- message.
-- entity_type.
-- entity_id.
-- read_at.
-- dismissed_at.
-- remind_at.
-- created_at.
-
-Remover uma notificação da central não deverá apagar o registro comercial associado.
-
-### 11.6. notification_preferences
-
-Finalidade: preferências de recebimento de notificações.
-
-Campos:
-- id.
-- user_id.
-- category.
-- enabled.
-- quiet_hours.
-- created_at.
-- updated_at.
-
-Alertas críticos de segurança não poderão ser desativados.
-
-### 11.7. trash_records
-
-Finalidade: controlar itens excluídos logicamente.
-
-Campos:
-- id.
-- user_id.
-- entity_type.
-- entity_id.
-- original_data.
-- deleted_at.
-- expires_at.
-- restored_at.
-
-A lixeira deverá respeitar o período de 30 dias, observadas as obrigações de preservação de dados.
-
-## 12. Relacionamentos principais
-
-- profiles 1:1 auth.users.
-- customers 1:N customer_contacts.
-- customers 1:N customer_addresses.
-- customers 1:N sales.
-- sales 1:N sale_items.
-- returns 1:N return_items.
-- customers 1:N opportunities.
-- opportunities 1:N opportunity_history.
-- customers 1:N quotes.
-- quotes 1:N quote_items.
-- quotes N:N sales, por quote_sale_allocations.
-- customers 1:N activities.
-- routes 1:N route_stops.
-- customers 1:N radar_suggestions.
-- import_batches 1:N import_records.
-- usuários 1:N registros privados dos módulos.
-
-Relacionamentos opcionais deverão aceitar ausência de vínculo quando previsto nas regras comerciais.
-
-## 13. Integridade e restrições
-
-O modelo deverá implementar, conforme aplicável:
-
-- Chaves primárias e estrangeiras.
-- Campos obrigatórios.
-- Restrições de valores positivos ou não negativos.
-- Unicidade por usuário para identificadores que exigem unicidade.
-- Índices compostos para consultas frequentes.
-- Integridade de relacionamentos.
-- Proteção contra exclusões indevidas.
-- Controle de quantidades devolvidas.
-- Controle de saldos de conversão.
-- Integridade de fechamentos financeiros.
-
-A unicidade de documentos, códigos e telefones deverá considerar as regras de cada entidade e não poderá bloquear registros legítimos de maneira indiscriminada.
-
-## 14. Segurança e RLS
-
-Todas as tabelas privadas deverão possuir políticas de Row Level Security.
+- `id`.
+- `user_id`.
+- `person_type`.
+- `document_number`.
+- `name`.
+- `trade_name`.
+- `commercial_segment_id`.
+- `status`.
+- `estimated_potential`.
+- `preferred_brands`.
+- `payment_preferences`.
+- `credit_limit`.
+- `notes`.
+- `purchase_frequency_days`.
+- `frequency_adjusted_manually`.
+- `merged_into_customer_id`.
+- `created_at`.
+- `updated_at`.
+- `deleted_at`.
 
 Regras:
+- Cliente pode ser pessoa física ou jurídica.
+- Documentos devem ser armazenados de forma padronizada.
+- `credit_limit` é informação comercial, não mecanismo automático de bloqueio de crédito.
+- Clientes podem existir sem documento.
+- O cliente de origem de uma mesclagem permanece identificado como mesclado.
+- Cadastros mesclados não podem ser tratados como exclusões comuns.
 
-1. O usuário somente poderá consultar registros próprios.
-2. O usuário somente poderá inserir registros associados à própria identidade.
-3. Atualizações deverão verificar a propriedade do registro.
-4. Exclusões deverão respeitar as regras de preservação.
-5. Relacionamentos deverão validar também o `user_id`.
-6. Políticas deverão ser testadas com usuários distintos.
-7. Operações privilegiadas deverão ocorrer exclusivamente no servidor.
+### 5.3. `customer_contacts`
 
-A autorização não dependerá somente da interface.
+Contatos associados aos clientes.
 
-## 15. Índices
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`.
+- `name`.
+- `role`.
+- `phone`.
+- `email`.
+- `is_primary`.
+- `notes`.
+- `created_at`.
+- `updated_at`.
 
-Índices deverão ser planejados para:
+Um cliente pode possuir vários contatos.
 
-- user_id.
-- customer_id.
-- product_id.
-- sale_date.
-- reference_month.
-- status.
-- document_number.
-- códigos de produtos.
-- datas de atividades.
-- relacionamentos usados em relatórios.
+### 5.4. `customer_addresses`
 
-Índices compostos deverão refletir consultas reais.
+Endereços dos clientes.
 
-Não criar índices indiscriminadamente.
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`.
+- `label`.
+- `postal_code`.
+- `street`.
+- `number`.
+- `complement`.
+- `neighborhood`.
+- `city`.
+- `state`.
+- `country`.
+- `latitude`.
+- `longitude`.
+- `is_primary`.
+- `created_at`.
+- `updated_at`.
 
-## 16. Estratégia de migrações
+Um cliente pode possuir vários endereços.
 
-Toda alteração estrutural deverá ser registrada em migração SQL versionada.
+### 5.5. `customer_status_history`
 
-As migrações deverão:
-- Ser reproduzíveis.
-- Preservar dados existentes.
-- Incluir políticas RLS.
-- Incluir índices e restrições.
-- Ser testadas antes da aplicação em produção.
-- Possuir documentação quando alterarem regras importantes.
+Histórico de alterações de status.
 
-Não realizar alterações manuais não documentadas no banco de produção.
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`.
+- `previous_status`.
+- `new_status`.
+- `reason`.
+- `changed_by`.
+- `changed_at`.
 
-## 17. Estratégia de implementação
+### 5.6. `customer_merge_history`
 
-A criação do banco será dividida:
+Histórico de mesclagem de clientes.
 
-1. Usuários, perfis, configurações e segurança.
-2. Clientes, contatos e endereços.
-3. Produtos, categorias e códigos.
-4. Vendas, itens, importações e devoluções.
-5. Oportunidades e orçamentos.
-6. Atividades, agenda e rotas.
-7. Metas, comissões e inteligência.
-8. Auditoria, notificações e lixeira.
+Campos:
+- `id`.
+- `user_id`.
+- `source_customer_id`.
+- `target_customer_id`.
+- `reason`.
+- `merged_by`.
+- `merged_at`.
 
-Cada grupo será validado antes de avançar.
-
-## 18. Pontos técnicos que exigem validação antes do SQL
-
-- Estratégia definitiva de armazenamento monetário.
-- Precisão e arredondamento de quantidades.
-- Restrições de unicidade por usuário.
-- Modelagem de versões de orçamento.
-- Estratégia de transações de conversão e devolução.
-- Retenção e proteção de auditoria.
-- Políticas RLS de cada tabela.
-- Estratégia de exclusão e restauração.
-
-Nenhuma migração deverá ser criada antes da revisão desses pontos.
+Regras:
+- Mesclagem manual e auditável.
+- Cadastro de origem marcado como mesclado.
+- Relacionamentos transferidos para o cadastro de destino.
+- Histórico original preservado.
+- Operação realizada atomicamente.
+- Reversão não será feita pela lixeira comum.
+- Uma reversão futura exigirá operação específica, auditada e com validação dos vínculos.
 
 ---
 
-**Documentos relacionados:** ARCHITECTURE.md, BUSINESS_RULES.md e SECURITY.md.
+## 6. Produtos e marcas
 
-## 7.1. Cancelamentos de vendas
+### 6.1. `brands`
 
-### sale_cancellations
-
-Finalidade: registrar cada evento de cancelamento total ou parcial de uma venda.
+Cadastro de marcas globais e personalizadas.
 
 Campos:
-- id.
-- user_id.
-- sale_id.
-- cancellation_date.
-- reason.
-- status.
-- created_by.
-- created_at.
+- `id`.
+- `user_id`: nulo para marcas globais; preenchido para marcas personalizadas.
+- `name`.
+- `normalized_name`.
+- `created_at`.
+- `updated_at`.
 
-### sale_cancellation_items
+Regras:
+- Marcas globais podem ser utilizadas por qualquer usuário.
+- Marcas personalizadas são exclusivas do proprietário.
+- O banco deve impedir referências cruzadas.
+- Duplicidades devem ser controladas conforme o escopo.
 
-Finalidade: registrar os itens e quantidades afetados por cada cancelamento.
+### 6.2. `product_categories`
 
-Campos:
-- id.
-- user_id.
-- sale_cancellation_id.
-- sale_item_id.
-- quantity.
-- amount_cents.
-- reason.
-- created_at.
-
-Uma venda poderá possuir vários eventos de cancelamento.
-
-O controle deverá impedir que a soma das quantidades canceladas ultrapasse a quantidade original de cada item, considerando também as devoluções quando aplicável.
-
-Os registros de cancelamento não deverão apagar nem sobrescrever os itens originais da venda.
-
-
-## 7.2. Concorrência nas operações financeiras
-
-Cancelamentos e devoluções deverão ser processados em transações atômicas no PostgreSQL.
-
-O mecanismo deverá:
-- Bloquear os itens envolvidos durante a operação.
-- Revalidar os saldos dentro da transação.
-- Impedir quantidades canceladas ou devolvidas acima do permitido.
-- Reverter todas as alterações em caso de falha.
-- Evitar operações duplicadas após repetição de requisições.
-
-A implementação deverá avaliar `SELECT ... FOR UPDATE`, índices adequados e idempotência das operações.
-
-
-## 8.1. Complementos ao modelo de orçamentos
-
-### quote_versions
-
-Cada versão deverá possuir:
-- id.
-- user_id.
-- quote_id.
-- version_number.
-- status.
-- snapshot_data.
-- total_amount_cents.
-- sent_at.
-- accepted_at.
-- acceptance_method.
-- created_at.
-
-A aceitação deverá ser registrada explicitamente. Não presumir aprovação apenas pelo status geral do orçamento.
-
-### quote_version_items
-
-Finalidade: preservar os itens e condições comerciais de cada versão.
+Categorias de produtos.
 
 Campos:
-- id.
-- user_id.
-- quote_version_id.
-- product_id, opcional.
-- description.
-- quantity.
-- unit_price_cents.
-- discount_amount_cents.
-- total_amount_cents.
-- created_at.
+- `id`.
+- `user_id`.
+- `name`.
+- `description`.
+- `status`.
+- `created_at`.
+- `updated_at`.
 
-Cada versão terá seus próprios itens e quantidades.
+### 6.3. `product_subcategories`
 
-### quote_sale_allocations
-
-Complementar a estrutura inicialmente proposta para registrar:
-- id.
-- user_id.
-- quote_id.
-- quote_version_id.
-- sale_id.
-- allocated_amount_cents.
-- created_at.
-
-### quote_sale_item_allocations
-
-Finalidade: relacionar os itens de uma versão do orçamento aos itens efetivamente vendidos.
+Subcategorias vinculadas às categorias.
 
 Campos:
-- id.
-- user_id.
-- quote_version_item_id.
-- sale_item_id.
-- allocated_quantity.
-- allocated_amount_cents.
-- created_at.
+- `id`.
+- `user_id`.
+- `category_id`.
+- `name`.
+- `description`.
+- `status`.
+- `created_at`.
+- `updated_at`.
 
-As alocações deverão controlar os saldos convertidos por item e versão.
+### 6.4. `products`
 
-Uma mesma venda poderá possuir alocações provenientes de vários orçamentos.
-
-Um mesmo item de orçamento poderá ser convertido em várias vendas, respeitando o saldo disponível.
-
-A implementação deverá impedir conversões duplicadas ou acima do saldo, inclusive em operações simultâneas.
-
-### quote_version_acceptances
-
-Finalidade: preservar o histórico de aceitação das versões.
+Cadastro principal de produtos.
 
 Campos:
-- id.
-- user_id.
-- quote_version_id.
-- accepted_at.
-- acceptance_method.
-- evidence_reference, opcional.
-- recorded_by.
-- created_at.
+- `id`.
+- `user_id`.
+- `category_id`.
+- `subcategory_id`.
+- `brand_id`.
+- `primary_code`.
+- `description`.
+- `unit`.
+- `additional_data`.
+- `status`.
+- `created_at`.
+- `updated_at`.
+- `deleted_at`.
 
-### quote_balance_closures
+Regras:
+- Produto pode existir sem marca.
+- Produto pode possuir vários códigos.
+- Produtos descontinuados preservam vínculos históricos.
+- Alterações de identificação não devem modificar documentos de vendas anteriores.
 
-Finalidade: registrar encerramento de saldo não convertido.
+### 6.5. `product_codes`
+
+Códigos adicionais de produtos.
 
 Campos:
-- id.
-- user_id.
-- quote_id.
-- quote_version_id.
-- reason.
-- closed_amount_cents.
-- closed_at.
-- created_by.
+- `id`.
+- `user_id`.
+- `product_id`.
+- `code`.
+- `normalized_code`.
+- `is_primary`.
+- `created_at`.
 
-O encerramento do saldo não deverá apagar conversões anteriores.
+Regras:
+- Um produto pode possuir vários códigos.
+- Códigos duplicados devem gerar conflito para análise.
+- Correspondências automáticas devem ser confirmadas quando houver ambiguidade.
+- A identificação de um produto não deve alterar registros históricos.
 
+---
+
+## 7. Vendas, itens, devoluções e cancelamentos
+
+### 7.1. `sales`
+
+Registro principal de vendas.
+
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`: opcional.
+- `sale_date`.
+- `original_document_number`.
+- `source_company`.
+- `source_system`.
+- `source_seller`.
+- `original_document_amount_cents`.
+- `original_amount_basis`.
+- `gross_amount_cents`.
+- `discount_amount_cents`.
+- `net_amount_cents`.
+- `amount_verification_status`.
+- `status`.
+- `import_batch_id`.
+- `source_record_id`.
+- `created_at`.
+- `updated_at`.
+
+Valores de `original_amount_basis`:
+- `unknown`.
+- `gross`.
+- `net`.
+
+Valores de `amount_verification_status`:
+- `pending`.
+- `confirmed`.
+- `corrected`.
+
+Regras financeiras:
+- `original_document_amount_cents` preserva exatamente o valor recebido.
+- O valor original não pode ser sobrescrito por correções.
+- Não presumir que o valor original representa o bruto ou o líquido.
+- Valores brutos, descontos e líquidos somente serão considerados definitivos quando confirmados.
+- Quando a composição for incerta, o registro permanece sinalizado para conferência.
+- Venda pode existir sem cliente.
+- Registros sem identificação completa não devem ser associados artificialmente a um cliente compartilhado.
+
+### 7.2. `sale_items`
+
+Itens de cada venda.
+
+Campos:
+- `id`.
+- `user_id`.
+- `sale_id`.
+- `product_id`: opcional.
+- `original_product_code`.
+- `description`.
+- `quantity`.
+- `original_unit_amount_cents`.
+- `original_line_amount_cents`.
+- `unit_price_cents`.
+- `discount_amount_cents`.
+- `total_amount_cents`.
+- `amount_verification_status`.
+- `created_at`.
+- `updated_at`.
+
+Regras:
+- Valores originais disponíveis devem ser preservados.
+- Valores confirmados e corrigidos ficam separados dos originais.
+- Não estimar valores quando a informação for insuficiente.
+- A soma dos itens não precisa coincidir automaticamente com o valor original do documento.
+- Divergências devem ser sinalizadas para conferência.
+
+### 7.3. `sale_corrections`
+
+Histórico especializado de correções financeiras de vendas.
+
+Campos:
+- `id`.
+- `user_id`.
+- `sale_id`.
+- `field_name`.
+- `original_value`.
+- `corrected_value`.
+- `reason`.
+- `corrected_by`.
+- `corrected_at`.
+
+Regras:
+- Toda correção deve possuir justificativa.
+- Valores anteriores e novos devem ser preservados.
+- Correções não apagam o valor original importado.
+- Registros não podem ser alterados pelo fluxo normal da aplicação.
+- A operação correspondente também deve gerar um registro em `audit_logs`.
+- Ambas as gravações devem ocorrer na mesma transação.
+
+### 7.4. `returns`
+
+Registro principal de devoluções.
+
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`: opcional.
+- `return_date`.
+- `status`.
+- `notes`.
+- `created_at`.
+- `updated_at`.
+
+Cada devolução possui identificador próprio.
+
+### 7.5. `return_items`
+
+Itens ou componentes financeiros de uma devolução.
+
+Campos:
+- `id`.
+- `user_id`.
+- `return_id`.
+- `sale_id`: opcional.
+- `sale_item_id`: opcional.
+- `product_id`: opcional.
+- `quantity`: opcional quando desconhecida.
+- `amount_cents`.
+- `reason`.
+- `other_reason_description`.
+- `identification_status`.
+- `created_at`.
+
+Motivos:
+- Produto incorreto.
+- Cor diferente.
+- Qualidade.
+- Erro no pedido.
+- Desistência.
+- Quantidade maior que necessária.
+- Problema de aplicação.
+- Outros, com descrição obrigatória.
+
+Regras:
+- Devolução parcial ou total.
+- Associação com venda e item pode ser realizada posteriormente.
+- Devoluções sem vínculo são permitidas.
+- Valor financeiro confirmado é obrigatório.
+- Quantidade pode permanecer desconhecida.
+- A identificação posterior não cria novo evento financeiro.
+- O vínculo posterior não pode gerar dedução duplicada.
+- O histórico de identificação deve ser preservado.
+- Quando vinculada a uma venda, a quantidade devolvida não pode exceder o saldo disponível.
+
+### 7.6. `sale_cancellations`
+
+Eventos de cancelamento de vendas.
+
+Campos:
+- `id`.
+- `user_id`.
+- `sale_id`.
+- `cancellation_date`.
+- `status`.
+- `reason`.
+- `notes`.
+- `created_by`.
+- `created_at`.
+
+### 7.7. `sale_cancellation_items`
+
+Itens cancelados.
+
+Campos:
+- `id`.
+- `user_id`.
+- `sale_cancellation_id`.
+- `sale_item_id`.
+- `quantity`.
+- `amount_cents`.
+- `created_at`.
+
+Regras:
+- Cancelamento pode ser parcial ou total.
+- Cancelamento é evento distinto de devolução.
+- Quantidade cancelada não pode ultrapassar o saldo disponível após considerar devoluções anteriores.
+- O controle deve ocorrer por item.
+- Operações simultâneas devem ser protegidas por transação e bloqueio adequado no PostgreSQL.
+- Cancelamentos não são excluídos fisicamente.
+
+### 7.8. Controle de saldo de itens vendidos
+
+A quantidade disponível para novas operações será derivada de:
+
+`Quantidade original − quantidade cancelada − quantidade devolvida`
+
+Regras:
+- Devoluções e cancelamentos vinculados compartilham a mesma validação de saldo.
+- Devoluções sem vínculo não consomem saldo de uma venda específica.
+- Operações concorrentes não podem ultrapassar o saldo.
+- A validação deve ocorrer dentro de uma transação PostgreSQL.
+- Em caso de falha, a operação inteira deve sofrer rollback.
+
+---
+
+## 8. Gestão comercial, oportunidades e orçamentos
+
+### 8.1. `opportunities`
+
+Oportunidades comerciais.
+
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`.
+- `product_id`: opcional.
+- `category_id`: opcional.
+- `title`.
+- `need_description`.
+- `potential_amount_cents`.
+- `probability`.
+- `stage`.
+- `priority`.
+- `next_action`.
+- `next_action_date`.
+- `loss_reason`.
+- `loss_description`.
+- `competitor_name`.
+- `recovery_potential`.
+- `recovery_notes`.
+- `created_at`.
+- `updated_at`.
+- `deleted_at`.
+
+Regras:
+- Oportunidade ganha não cria venda automaticamente.
+- Oportunidade perdida exige motivo padronizado.
+- Motivo “outro” exige descrição.
+- Concorrente é registrado inicialmente como texto livre.
+- Potencial de recuperação e observações são opcionais.
+
+### 8.2. `opportunity_history`
+
+Histórico das alterações de oportunidades.
+
+Campos:
+- `id`.
+- `user_id`.
+- `opportunity_id`.
+- `previous_stage`.
+- `new_stage`.
+- `change_reason`.
+- `changed_by`.
+- `changed_at`.
+
+### 8.3. `quotes`
+
+Orçamentos em elaboração.
+
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`.
+- `status`.
+- `notes`.
+- `created_at`.
+- `updated_at`.
+- `deleted_at`.
+
+### 8.4. `quote_items`
+
+Itens editáveis do orçamento em elaboração.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_id`.
+- `product_id`: opcional.
+- `description`.
+- `quantity`.
+- `unit_price_cents`.
+- `discount_amount_cents`.
+- `total_amount_cents`.
+- `created_at`.
+- `updated_at`.
+
+### 8.5. `quote_versions`
+
+Versões emitidas do orçamento.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_id`.
+- `version_number`.
+- `snapshot_data`.
+- `total_amount_cents`.
+- `status`.
+- `created_at`.
+
+Regras:
+- Cada emissão cria uma versão.
+- Versões emitidas são imutáveis.
+- Alterações posteriores geram nova versão.
+- A versão anterior permanece disponível para consulta.
+- A proteção contra alterações indevidas deve existir também no banco.
+- Apenas versões aceitas podem ser convertidas em vendas.
+
+### 8.6. `quote_version_items`
+
+Fotografia dos itens de cada versão emitida.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_version_id`.
+- `product_id`: opcional.
+- `description`.
+- `quantity`.
+- `unit_price_cents`.
+- `discount_amount_cents`.
+- `total_amount_cents`.
+- `created_at`.
+
+Esses registros representam a fonte de verdade para o controle de saldo por item e versão.
+
+### 8.7. `quote_version_acceptances`
+
+Histórico oficial de aceitação.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_version_id`.
+- `acceptance_method`.
+- `accepted_by`.
+- `accepted_at`.
+- `metadata`.
+
+Regras:
+- A aceitação pertence a uma versão específica.
+- O registro é histórico e não substitui o status atual da versão.
+- A versão aceita deve ser identificável sem duplicar os dados de aceitação em `quote_versions`.
+
+### 8.8. `quote_sale_allocations`
+
+Relacionamento entre orçamento e venda no nível do cabeçalho, quando necessário.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_id`.
+- `quote_version_id`.
+- `sale_id`.
+- `created_at`.
+
+Não deve armazenar um segundo saldo independente nem duplicar valores derivados das alocações por item.
+
+### 8.9. `quote_sale_item_allocations`
+
+Conversões por item da versão em vendas.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_version_id`.
+- `quote_version_item_id`.
+- `sale_id`.
+- `sale_item_id`.
+- `quantity_allocated`.
+- `amount_allocated_cents`.
+- `created_at`.
+
+Regras:
+- Uma versão aceita pode ser convertida parcialmente.
+- Cada conversão registra quantidade e valor por item.
+- A soma das conversões não pode ultrapassar a quantidade aceita.
+- Conversões simultâneas devem ser protegidas por transação e bloqueio no PostgreSQL.
+- A alocação deve pertencer ao usuário e à versão corretos.
+
+### 8.10. `quote_balance_closures`
+
+Registro de encerramento de saldo de orçamento.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_version_id`.
+- `reason`.
+- `closed_by`.
+- `closed_at`.
+
+### 8.11. `quote_balance_closure_items`
+
+Encerramento detalhado por item.
+
+Campos:
+- `id`.
+- `user_id`.
+- `quote_balance_closure_id`.
+- `quote_version_item_id`.
+- `quantity_closed`.
+- `amount_closed_cents`.
+- `created_at`.
+
+Regras:
+- Encerramentos são registrados por item e versão.
+- Quantidade e valor encerrados devem ser preservados.
+- O saldo disponível será derivado das quantidades originais, conversões e encerramentos.
+- Não haverá edição manual de saldo.
+- Conversões e encerramentos não podem consumir a mesma quantidade.
+- O banco deve proteger operações concorrentes.
+
+---
+
+## 9. Relacionamento e agenda
+
+### 9.1. `activities`
+
+Atividades e tarefas.
+
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`: opcional.
+- `contact_id`: opcional.
+- `activity_type`.
+- `title`.
+- `description`.
+- `scheduled_at`.
+- `completed_at`.
+- `status`.
+- `priority`.
+- `recurrence_rule`.
+- `recurrence_end_date`.
+- `created_at`.
+- `updated_at`.
+
+Regras:
+- Atividades podem existir sem cliente.
+- Atividades internas são permitidas.
+- Quando houver contato, ele deve pertencer ao cliente informado.
+- Cada atividade pertence a um usuário.
+- Atividades vencidas permanecem pendentes.
+- Não haverá reagendamento ou cancelamento automático de atividades vencidas.
+- Recorrências podem ser diárias, semanais, mensais ou personalizadas.
+- Edições de recorrência devem permitir ocorrência atual, futuras ou série completa.
+- Ocorrências concluídas não devem ser alteradas retroativamente por mudanças na série.
+
+### 9.2. `activity_reminders`
+
+Lembretes das atividades.
+
+Campos:
+- `id`.
+- `user_id`.
+- `activity_id`.
+- `reminder_at`.
+- `status`.
+- `created_at`.
+
+### 9.3. `activity_reschedules`
+
+Histórico de reagendamentos.
+
+Campos:
+- `id`.
+- `user_id`.
+- `activity_id`.
+- `previous_date`.
+- `new_date`.
+- `reason`.
+- `rescheduled_by`.
+- `rescheduled_at`.
+
+### 9.4. `routes`
+
+Rotas comerciais.
+
+Campos:
+- `id`.
+- `user_id`.
+- `title`.
+- `route_date`.
+- `origin_address`.
+- `return_to_origin`.
+- `status`.
+- `optimization_preferences`.
+- `created_at`.
+- `updated_at`.
+
+### 9.5. `route_stops`
+
+Paradas de uma rota.
+
+Campos:
+- `id`.
+- `user_id`.
+- `route_id`.
+- `customer_id`.
+- `customer_address_id`.
+- `sequence_number`.
+- `scheduled_at`.
+- `visited_address`.
+- `visit_status`.
+- `visit_notes`.
+- `created_at`.
+- `updated_at`.
+
+Regras:
+- Seleção manual ou por filtros.
+- Possibilidade de otimização por distância, tempo e trânsito, quando disponível.
+- Horários fixos devem ser respeitados.
+- Reordenação manual permitida.
+- Endereço principal utilizado por padrão, com possibilidade de selecionar outro.
+- Endereço efetivamente visitado deve ser registrado.
+- Não haverá rastreamento contínuo de localização.
+
+---
+
+## 10. Inteligência comercial e financeiro
+
+### 10.1. `monthly_goals`
+
+Metas mensais.
+
+Campos:
+- `id`.
+- `user_id`.
+- `reference_month`.
+- `goal_amount_cents`.
+- `status`.
+- `created_at`.
+- `updated_at`.
+
+### 10.2. `commission_rules`
+
+Regras de comissão.
+
+Campos:
+- `id`.
+- `user_id`.
+- `name`.
+- `commission_rate`.
+- `minimum_sales_amount_cents`.
+- `bonus_rules`.
+- `valid_from`.
+- `valid_until`.
+- `created_at`.
+- `updated_at`.
+
+### 10.3. `monthly_closings`
+
+Fechamentos mensais.
+
+Campos:
+- `id`.
+- `user_id`.
+- `reference_month`.
+- `snapshot_data`.
+- `original_document_amount_cents`.
+- `confirmed_gross_amount_cents`.
+- `confirmed_discount_amount_cents`.
+- `confirmed_net_amount_cents`.
+- `cancellations_amount_cents`.
+- `returns_amount_cents`.
+- `net_amount_cents`.
+- `status`.
+- `closed_by`.
+- `closed_at`.
+- `created_at`.
+
+Regras:
+- O fechamento preserva uma fotografia dos valores, documentos e critérios utilizados.
+- Valor original, bruto confirmado, descontos confirmados e líquido confirmado devem permanecer separados.
+- Cancelamentos e devoluções devem aparecer separadamente.
+- Valores não confirmados não podem ser tratados como definitivos.
+- Fechamentos confirmados não são recalculados silenciosamente.
+- O snapshot original é preservado.
+
+### 10.4. `closing_adjustments`
+
+Ajustes posteriores ao fechamento.
+
+Campos:
+- `id`.
+- `user_id`.
+- `monthly_closing_id`.
+- `adjustment_type`.
+- `amount_cents`.
+- `reason`.
+- `created_by`.
+- `created_at`.
+
+Regras:
+- Ajustes posteriores não reescrevem o snapshot original.
+- Toda alteração exige justificativa.
+- Histórico preservado.
+
+### 10.5. `radar_suggestions`
+
+Sugestões do Radar Comercial.
+
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`.
+- `opportunity_id`.
+- `suggestion_type`.
+- `reason`.
+- `priority`.
+- `status`.
+- `created_at`.
+- `updated_at`.
+
+### 10.6. `radar_feedback`
+
+Feedback das sugestões.
+
+Campos:
+- `id`.
+- `user_id`.
+- `radar_suggestion_id`.
+- `feedback_type`.
+- `notes`.
+- `created_at`.
+
+### 10.7. `priority_evaluations`
+
+Avaliações de prioridade.
+
+Campos:
+- `id`.
+- `user_id`.
+- `customer_id`: opcional.
+- `opportunity_id`: opcional.
+- `score`.
+- `evaluation_data`.
+- `evaluated_at`.
+
+Restrição obrigatória:
+- Exatamente um entre `customer_id` e `opportunity_id` deve estar preenchido.
+- Nunca ambos.
+- Nunca nenhum.
+- A regra deve ser garantida por `CHECK` no PostgreSQL.
+
+### 10.8. `sales_forecasts`
+
+Projeções comerciais.
+
+Campos:
+- `id`.
+- `user_id`.
+- `reference_month`.
+- `projected_amount_cents`.
+- `calculation_data`.
+- `created_at`.
+
+---
+
+## 11. Governança, importações e notificações
+
+### 11.1. `import_batches`
+
+Lotes de importação.
+
+Campos:
+- `id`.
+- `user_id`.
+- `source_system`.
+- `source_company`.
+- `file_name`.
+- `file_hash`.
+- `status`.
+- `total_records`.
+- `processed_records`.
+- `error_records`.
+- `created_at`.
+- `completed_at`.
+
+Regras:
+- Hash identifica arquivos repetidos.
+- Reimportação do mesmo arquivo gera alerta.
+- Hash repetido não bloqueia automaticamente uma nova tentativa.
+- A identificação de registros impede duplicidade de vendas.
+
+### 11.2. `import_records`
+
+Registros individuais importados.
+
+Campos:
+- `id`.
+- `user_id`.
+- `import_batch_id`.
+- `source_record_id`.
+- `record_type`.
+- `status`.
+- `original_data`.
+- `processed_at`.
+- `created_at`.
+
+### 11.3. `import_conflicts`
+
+Conflitos identificados durante importações.
+
+Campos:
+- `id`.
+- `user_id`.
+- `import_batch_id`.
+- `import_record_id`.
+- `conflict_type`.
+- `description`.
+- `resolution_status`.
+- `resolution_data`.
+- `resolved_by`.
+- `resolved_at`.
+- `created_at`.
+
+Regra de idempotência das vendas:
+
+A chave de identificação de uma venda deverá considerar:
+
+- Usuário.
+- Sistema de origem.
+- Empresa de origem.
+- Identificador original do registro.
+
+Duplicidades devem ser sinalizadas e não criar vendas automaticamente.
+
+### 11.4. `audit_logs`
+
+Trilha geral de auditoria.
+
+Campos:
+- `id`.
+- `user_id`.
+- `actor_id`.
+- `operation`.
+- `entity_type`.
+- `entity_id`.
+- `previous_values`.
+- `new_values`.
+- `reason`.
+- `metadata`.
+- `created_at`.
+
+Regras:
+- Registros criados pelo servidor.
+- Usuário comum não pode editar ou excluir.
+- Registrar autor, operação, entidade e valores anteriores e posteriores.
+- Operações críticas exigem justificativa.
+- Não armazenar segredos, credenciais ou tokens.
+- Correções devem gerar novos eventos, sem apagar o histórico.
+- Correções financeiras especializadas também são registradas em `sale_corrections`.
+
+### 11.5. `notifications`
+
+Notificações da aplicação.
+
+Campos:
+- `id`.
+- `user_id`.
+- `notification_type`.
+- `title`.
+- `message`.
+- `reference_type`.
+- `reference_id`.
+- `read_at`.
+- `created_at`.
+
+### 11.6. `notification_preferences`
+
+Preferências de notificações.
+
+Campos:
+- `id`.
+- `user_id`.
+- `notification_type`.
+- `enabled`.
+- `delivery_preferences`.
+- `created_at`.
+- `updated_at`.
+
+### 11.7. `trash_records`
+
+Registro de itens enviados à lixeira.
+
+Campos:
+- `id`.
+- `user_id`.
+- `entity_type`.
+- `entity_id`.
+- `snapshot_data`.
+- `deleted_at`.
+- `expires_at`.
+- `restored_at`.
+- `restored_by`.
+
+Regras:
+- Lixeira comum com prazo de 30 dias.
+- Aplicável a cadastros comuns.
+- Vendas, devoluções, cancelamentos e fechamentos financeiros não entram na lixeira.
+- Registros financeiros são preservados e corrigidos ou cancelados por eventos auditáveis.
+- Exclusão definitiva depende de obrigações legais e políticas de retenção.
+- Restauração deve validar relacionamentos e permissões.
+- Cadastros mesclados não podem ser restaurados como cadastros comuns.
+
+---
+
+## 12. Relacionamentos principais
+
+- `profiles` → `auth.users`.
+- `user_preferences` → `auth.users`.
+- `user_settings` → `auth.users`.
+- `customers` → `commercial_segments`.
+- `customer_contacts` → `customers`.
+- `customer_addresses` → `customers`.
+- `customer_status_history` → `customers`.
+- `customer_merge_history` → clientes de origem e destino.
+- `products` → categorias, subcategorias e marcas.
+- `product_codes` → `products`.
+- `sales` → `customers`, opcionalmente.
+- `sale_items` → `sales` e produtos, opcionalmente.
+- `sale_corrections` → `sales`.
+- `returns` → clientes, opcionalmente.
+- `return_items` → devoluções, vendas e itens de venda, conforme identificação.
+- `sale_cancellations` → `sales`.
+- `sale_cancellation_items` → cancelamentos e itens vendidos.
+- `opportunities` → clientes e produtos, quando aplicável.
+- `opportunity_history` → oportunidades.
+- `quotes` → clientes.
+- `quote_items` → orçamentos.
+- `quote_versions` → orçamentos.
+- `quote_version_items` → versões.
+- `quote_version_acceptances` → versões.
+- `quote_sale_allocations` → orçamento, versão e venda.
+- `quote_sale_item_allocations` → itens da versão e itens da venda.
+- `quote_balance_closures` → versões.
+- `quote_balance_closure_items` → encerramentos e itens da versão.
+- `activities` → clientes e contatos, opcionalmente.
+- `activity_reminders` → atividades.
+- `activity_reschedules` → atividades.
+- `routes` → usuários.
+- `route_stops` → rotas, clientes e endereços.
+- Metas, comissões e fechamentos → usuários.
+- Ajustes → fechamentos.
+- Sugestões e feedback → Radar Comercial.
+- Importações → lotes, registros e conflitos.
+- Auditoria e notificações → usuários e entidades correspondentes.
+
+---
+
+## 13. Integridade e restrições
+
+### 13.1. Isolamento entre usuários
+
+Todas as tabelas privadas devem possuir `user_id`.
+
+Relacionamentos privados devem utilizar chaves estrangeiras compostas que considerem o proprietário dos registros.
+
+O banco deve impedir:
+- Cliente vinculado a segmento personalizado de outro usuário.
+- Produto vinculado a marca personalizada de outro usuário.
+- Atividade vinculada a contato de outro cliente.
+- Venda vinculada a cliente de outro usuário.
+- Conversão vinculada a orçamento de outro usuário.
+- Qualquer referência cruzada entre usuários.
+
+Tabelas globais devem possuir tratamento específico para registros sem `user_id`.
+
+### 13.2. Segmentos e marcas globais
+
+Registros globais devem ser distinguíveis dos registros personalizados.
+
+A validação de propriedade e disponibilidade deve ocorrer no PostgreSQL.
+
+A implementação deverá definir a estratégia técnica adequada para chaves estrangeiras e unicidade envolvendo registros globais e personalizados.
+
+### 13.3. Quantidades financeiras e comerciais
+
+- Quantidades com `NUMERIC(18,4)`.
+- Valores financeiros em centavos.
+- Nenhuma operação poderá consumir quantidade acima do saldo disponível.
+- Conversões de orçamento e operações de cancelamento/devolução devem validar concorrência.
+- Validações críticas devem ocorrer em transações.
+
+### 13.4. Orçamentos
+
+- Versões emitidas imutáveis.
+- Somente versões aceitas podem ser convertidas.
+- Saldo controlado por item e versão.
+- Conversões e encerramentos consomem o mesmo saldo disponível.
+- Cabeçalhos não mantêm saldo independente.
+- O saldo é derivado dos registros de origem.
+
+### 13.5. Vendas e devoluções
+
+- Valor original do documento imutável.
+- Valores confirmados separados dos originais.
+- Divergências não corrigidas automaticamente.
+- Devoluções sem vínculo permitidas.
+- Vínculo posterior não duplica o efeito financeiro.
+- Cancelamentos e devoluções são eventos distintos.
+- A quantidade disponível considera cancelamentos e devoluções vinculados.
+
+### 13.6. Auditoria
+
+- Correções financeiras justificadas.
+- Logs gerais criados pelo servidor.
+- Histórico não editável pelo usuário comum.
+- Operações críticas registradas atomicamente quando houver múltiplas gravações relacionadas.
+
+### 13.7. Unicidade
+
+Devem ser definidas restrições para:
+- Identificação de vendas importadas.
+- Numeração de versões de orçamento.
+- Sequência de paradas de rotas.
+- Preferências únicas por usuário e tipo.
+- Avaliações de prioridade conforme alvo.
+- Códigos de produtos dentro do escopo permitido.
+- Nomes de marcas e segmentos conforme escopo.
+
+---
+
+## 14. Segurança e RLS
+
+### 14.1. Row Level Security
+
+RLS será habilitado em todas as tabelas privadas.
+
+As políticas devem assegurar que:
+- Usuários visualizem somente seus próprios registros.
+- Usuários alterem somente dados permitidos de sua propriedade.
+- Usuários não acessem registros privados de outros usuários.
+- Registros globais possam ser consultados conforme as regras específicas.
+- Registros globais protegidos não possam ser modificados por usuários comuns.
+
+### 14.2. Operações privilegiadas
+
+Operações críticas devem ser executadas por funções ou serviços controlados no servidor.
+
+A chave `service_role` nunca poderá ser exposta no navegador.
+
+### 14.3. Validação
+
+A interface não será considerada camada de segurança.
+
+Regras de propriedade, integridade financeira, concorrência e autorização devem ser verificadas no servidor e no banco.
+
+### 14.4. Auditoria
+
+A criação de registros de auditoria deve ocorrer por mecanismos controlados no servidor ou no banco, sem permissão de edição pelo usuário comum.
+
+---
+
+## 15. Índices
+
+Os índices deverão ser definidos conforme consultas reais e relacionamentos.
+
+Áreas prioritárias:
+
+- `user_id` nas tabelas privadas.
+- Clientes por nome, documento e segmento.
+- Contatos por cliente.
+- Endereços por cliente.
+- Produtos por código, marca e categoria.
+- Códigos adicionais por código normalizado.
+- Vendas por usuário e data.
+- Vendas por cliente.
+- Vendas por origem e identificador externo.
+- Itens por venda.
+- Devoluções por venda e data.
+- Cancelamentos por venda.
+- Oportunidades por cliente, etapa e prioridade.
+- Orçamentos por cliente e status.
+- Versões por orçamento e número de versão.
+- Conversões por versão e item.
+- Atividades por usuário, data e status.
+- Rotas por usuário e data.
+- Fechamentos por usuário e mês.
+- Importações por usuário, origem e hash.
+- Auditoria por usuário, entidade e data.
+- Notificações por usuário e data de leitura.
+
+Índices únicos e parciais deverão respeitar as regras de escopo e registros globais.
+
+---
+
+## 16. Estratégia de migrações
+
+- Utilizar migrations versionadas.
+- Não realizar alterações manuais não documentadas no banco de produção.
+- Toda alteração de estrutura deve ser rastreável.
+- Migrations devem ser revisadas antes de aplicação.
+- Mudanças destrutivas exigem análise de impacto e estratégia de preservação.
+- Restrições e políticas RLS devem ser testadas.
+- Alterações financeiras precisam considerar registros históricos existentes.
+
+---
+
+## 17. Estratégia de implementação
+
+A implementação seguirá as fases definidas no `ROADMAP.md`.
+
+Ordem geral:
+
+1. Fundação técnica, autenticação e segurança.
+2. Clientes e produtos.
+3. Vendas, importações e devoluções.
+4. Operação comercial.
+5. Inteligência comercial, metas e comissões.
+6. Dashboard e relatórios.
+7. PWA, testes, otimização e produção.
+
+Regras:
+- Não criar todas as tabelas de uma vez.
+- Implementar cada módulo conforme suas dependências.
+- Criar e testar migrations por etapa.
+- Implementar RLS junto com as tabelas privadas.
+- Centralizar cálculos financeiros no servidor.
+- Testar concorrência nas operações críticas.
+- Preservar o dashboard existente e conectar os módulos gradualmente.
+
+---
+
+## 18. Pontos técnicos que exigem validação antes do SQL
+
+Os seguintes detalhes deverão ser definidos durante a implementação:
+
+1. Estratégia de chaves estrangeiras compostas para tabelas globais e privadas.
+2. Estratégia de unicidade para segmentos e marcas globais e personalizados.
+3. Tipos e limites definitivos dos campos financeiros.
+4. Estratégia de bloqueio e transações para devoluções, cancelamentos e conversões.
+5. Implementação de imutabilidade das versões de orçamento.
+6. Implementação de funções e políticas RLS.
+7. Estratégia de retenção e exclusão definitiva conforme obrigações legais.
+8. Estrutura final de snapshots e metadados JSONB.
+9. Estratégia de identificação de registros importados e idempotência.
+10. Estratégia de auditoria e proteção contra alterações indevidas.
+11. Índices definitivos após avaliação das consultas.
+12. Testes de integridade, isolamento e concorrência.
+
+Esses pontos não representam decisões de negócio pendentes. São definições técnicas a serem detalhadas antes da implementação SQL.
+
+---
+
+**Fim do documento.**
