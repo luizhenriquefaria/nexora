@@ -1,8 +1,14 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import Brand from "../ui/Brand";
 import { menu } from "../../data/dashboard";
 
 export default function Sidebar() {
+  const pathname = usePathname();
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -23,19 +29,28 @@ export default function Sidebar() {
           <div className="nav-group" key={group.section}>
             <div className="nav-heading">{group.section}</div>
 
-            {group.items.map((item) => (
-              <a
-                href="#"
-                key={item.label}
-                className={`nav-item ${item.active ? "active" : ""}`}
-              >
-                <span className="nav-icon">{item.icon}</span>
-                <span>{item.label}</span>
-                {item.count && (
-                  <span className="nav-count">{item.count}</span>
-                )}
-              </a>
-            ))}
+            {group.items.map((item) => {
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`);
+
+              return (
+                <Link
+                  href={item.href}
+                  key={item.label}
+                  className={`nav-item ${isActive ? "active" : ""}`}
+                >
+                  <span className="nav-icon">{item.icon}</span>
+                  <span>{item.label}</span>
+
+                  {item.count && (
+                    <span className="nav-count">{item.count}</span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         ))}
       </nav>

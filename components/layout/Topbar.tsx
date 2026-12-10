@@ -1,11 +1,16 @@
+
 import Icon from "../ui/Icon";
 
-export default function Topbar() {
+type TopbarProps = {
+  title?: string;
+};
+
+export default function Topbar({ title = "Visão geral" }: TopbarProps) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
         <span>Workspace</span>
-        <b>/</b> Visão geral
+        <b>/</b> {title}
       </div>
 
       <div className="topbar-actions">
