@@ -1,6 +1,8 @@
+
 type MenuItem = {
   icon: string;
   label: string;
+  href: string;
   active?: boolean;
   count?: string;
 };
@@ -9,41 +11,44 @@ type MenuGroup = {
   section: string;
   items: MenuItem[];
 };
+
 export const menu: MenuGroup[] = [
   {
     section: "WORKSPACE",
-    items: [{ icon: "⌂", label: "Visão geral", active: true }],
+    items: [
+      { icon: "⌂", label: "Visão geral", href: "/", active: true },
+    ],
   },
   {
     section: "RELACIONAMENTO",
     items: [
-      { icon: "♧", label: "Clientes" },
-      { icon: "▦", label: "Agenda e atividades" },
-      { icon: "⌖", label: "Rotas e visitas" },
+      { icon: "♧", label: "Clientes", href: "/clientes" },
+      { icon: "▦", label: "Agenda e atividades", href: "/agenda" },
+      { icon: "⌖", label: "Rotas e visitas", href: "/rotas" },
     ],
   },
   {
     section: "COMERCIAL",
     items: [
-      { icon: "◎", label: "Oportunidades", count: "8" },
-      { icon: "▤", label: "Orçamentos" },
-      { icon: "↗", label: "Vendas e devoluções" },
+      { icon: "◎", label: "Oportunidades", href: "/oportunidades", count: "8" },
+      { icon: "▤", label: "Orçamentos", href: "/orcamentos" },
+      { icon: "↗", label: "Vendas e devoluções", href: "/vendas" },
     ],
   },
   {
     section: "INTELIGÊNCIA",
     items: [
-      { icon: "✳", label: "Radar Comercial", count: "5" },
-      { icon: "◇", label: "Produtos" },
-      { icon: "▥", label: "Relatórios" },
+      { icon: "✳", label: "Radar Comercial", href: "/radar", count: "5" },
+      { icon: "◇", label: "Produtos", href: "/produtos" },
+      { icon: "▥", label: "Relatórios", href: "/relatorios" },
     ],
   },
   {
     section: "GESTÃO",
     items: [
-      { icon: "◷", label: "Metas e comissões" },
-      { icon: "⇧", label: "Central de importação" },
-      { icon: "⚙", label: "Configurações" },
+      { icon: "◷", label: "Metas e comissões", href: "/metas" },
+      { icon: "⇧", label: "Central de importação", href: "/importacoes" },
+      { icon: "⚙", label: "Configurações", href: "/configuracoes" },
     ],
   },
 ];
