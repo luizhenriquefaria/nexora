@@ -1350,3 +1350,212 @@ td { font-size: 13px; }
     width: 100%;
   }
 }
+
+
+/* ========================================
+   NEXORA — PÁGINA 404
+======================================== */
+
+.not-found-page {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 7%;
+  background:
+    radial-gradient(ellipse at 78% 48%, rgba(44, 74, 59, 0.65), transparent 42%),
+    linear-gradient(135deg, #061810 0%, #0b2118 55%, #102d20 100%);
+  color: #E3E8DA;
+  isolation: isolate;
+}
+
+.not-found-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.not-found-header .brand {
+  color: #E3E8DA;
+}
+
+.not-found-header .brand-name {
+  color: #E3E8DA;
+  letter-spacing: 7px;
+}
+
+.not-found-header .brand-subtitle {
+  color: #9eae9f;
+}
+
+.not-found-label {
+  color: #D9A31A;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.not-found-content {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin: 70px 0;
+}
+
+.not-found-code {
+  display: inline-block;
+  color: #D9A31A;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  margin-bottom: 20px;
+}
+
+.not-found-content h1 {
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -3px;
+  font-weight: 800;
+  margin: 0;
+  max-width: 700px;
+}
+
+.not-found-content h1 span {
+  display: block;
+  color: #D9A31A;
+}
+
+.not-found-content p {
+  max-width: 490px;
+  color: #B8C5B9;
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 26px 0 32px;
+}
+
+.not-found-actions {
+  display: flex;
+  align-items: center;
+}
+
+.not-found-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding: 17px 25px;
+  border-radius: 50px;
+  background: #D9A31A;
+  color: #102017;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.not-found-primary:hover {
+  background: #edb92e;
+  transform: translateY(-2px);
+}
+
+.not-found-primary span {
+  font-size: 20px;
+}
+
+.not-found-symbol {
+  position: absolute;
+  right: -650px;
+  top: 50%;
+  transform: translateY(-55%);
+  font-size: clamp(220px, 35vw, 480px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -35px;
+  color: rgba(227, 232, 218, 0.035);
+  pointer-events: none;
+  user-select: none;
+}
+
+.not-found-decoration {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  transform: skewX(-35deg);
+}
+
+.decoration-top {
+  top: -100px;
+  right: 15%;
+  width: 180px;
+  height: 500px;
+  border-left: 28px solid rgba(217, 163, 26, 0.12);
+  border-right: 28px solid rgba(44, 74, 59, 0.45);
+}
+
+.decoration-bottom {
+  bottom: -240px;
+  right: -40px;
+  width: 250px;
+  height: 500px;
+  border-left: 30px solid rgba(217, 163, 26, 0.85);
+  border-right: 30px solid rgba(44, 74, 59, 0.5);
+}
+
+.not-found-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  color: #71917c;
+  letter-spacing: 9px;
+  font-size: 13px;
+}
+
+.not-found-footer span {
+  width: min(180px, 20vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #8c792f);
+}
+
+.not-found-footer span:last-child {
+  background: linear-gradient(90deg, #8c792f, transparent);
+}
+
+@media (max-width: 700px) {
+  .not-found-page {
+    padding: 28px 7%;
+  }
+
+  .not-found-label {
+    display: none;
+  }
+
+  .not-found-content {
+    margin: 90px 0;
+  }
+
+  .not-found-content h1 {
+    letter-spacing: -2px;
+  }
+
+  .not-found-content p {
+    font-size: 15px;
+  }
+
+  .not-found-symbol {
+    right: -160px;
+    top: 20%;
+    font-size: 250px;
+  }
+
+  .not-found-footer {
+    gap: 15px;
+    letter-spacing: 6px;
+  }
+}
+
