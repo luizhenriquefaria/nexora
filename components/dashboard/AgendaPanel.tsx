@@ -3,17 +3,11 @@
 
 import { useEffect, useState } from "react";
 import SectionTitle from "../ui/SectionTitle";
-
-type Activity = {
-  id: number;
-  title: string;
-  type: "Visita" | "Ligação" | "Reunião" | "Tarefa";
-  client: string;
-  date: string;
-  time: string;
-  description: string;
-  status: "Pendente" | "Concluída";
-};
+import {
+  getActivities,
+  subscribeToActivities,
+  type Activity,
+} from "@/lib/storage/agenda";
 
 export default function AgendaPanel() {
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -29,29 +23,18 @@ export default function AgendaPanel() {
     ].join("-");
 
     setToday(formattedDate);
+    setActivities(getActivities());
 
-    try {
-      const savedActivities = localStorage.getItem("nexora-agenda");
+    const unsubscribe = subscribeToActivities((updatedActivities) => {
+      setActivities(updatedActivities);
+    });
 
-      if (savedActivities) {
-        const parsed = JSON.parse(savedActivities);
-
-        if (Array.isArray(parsed)) {
-          setActivities(parsed);
-        }
-      }
-    } catch {
-      console.error("Não foi possível carregar a agenda.");
-    }
+    return unsubscribe;
   }, []);
 
   const todayActivities = activities
     .filter((activity) => activity.date === today)
     .sort((a, b) => a.time.localeCompare(b.time));
-
-  const pendingCount = todayActivities.filter(
-    (activity) => activity.status === "Pendente"
-  ).length;
 
   const formattedToday = today
     ? new Date(`${today}T12:00:00`).toLocaleDateString("pt-BR", {
@@ -64,12 +47,11 @@ export default function AgendaPanel() {
 
   return (
     <article className="panel agenda-panel">
-     <SectionTitle
-  title="Agenda de hoje"
-  action="Ver agenda"
-  actionHref="/agenda"
-/> 
-      
+      <SectionTitle
+        title="Agenda de hoje"
+        action="Ver agenda"
+        actionHref="/agenda"
+      />
 
       <div className="agenda-date">
         <span className="date-number">
@@ -82,6 +64,7 @@ export default function AgendaPanel() {
               ? formattedToday.split(",")[0]
               : "Carregando..."}
           </strong>
+
           <span>
             {formattedToday
               ? formattedToday.split(",").slice(1).join(",").trim()
@@ -108,6 +91,7 @@ export default function AgendaPanel() {
 
               <div className="activity-details">
                 <strong>{activity.title}</strong>
+
                 <span>
                   {activity.type}
                   {activity.client ? ` · ${activity.client}` : ""}
@@ -123,8 +107,6 @@ export default function AgendaPanel() {
           </div>
         )}
       </div>
-
-
     </article>
   );
 }

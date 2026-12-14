@@ -5,19 +5,16 @@ import { useEffect, useState } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 
-type ActivityType = "Visita" | "Ligação" | "Reunião" | "Tarefa";
-type ActivityStatus = "Pendente" | "Concluída";
+import {
+  getActivities,
+  saveActivities,
+  type Activity,
+} from "@/lib/storage/agenda";
 
-type Activity = {
-  id: number;
-  title: string;
-  type: ActivityType;
-  client: string;
-  date: string;
-  time: string;
-  description: string;
-  status: ActivityStatus;
-};
+import {
+  getClients,
+  subscribeToClients,
+} from "@/lib/storage/clients";
 
 type ActivityForm = Omit<Activity, "id" | "status">;
 
@@ -47,23 +44,14 @@ export default function AgendaPage() {
   const [form, setForm] = useState<ActivityForm>(emptyForm);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("nexora-agenda");
-
-      if (saved) {
-        setActivities(JSON.parse(saved) as Activity[]);
-      }
-    } catch {
-      console.error("Não foi possível carregar as atividades.");
-    } finally {
-      setStorageLoaded(true);
-    }
+    setActivities(getActivities());
+    setStorageLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!storageLoaded) return;
 
-    localStorage.setItem("nexora-agenda", JSON.stringify(activities));
+    saveActivities(activities);
   }, [activities, storageLoaded]);
 
   useEffect(() => {
@@ -78,38 +66,38 @@ export default function AgendaPage() {
     setToday(formattedDate);
   }, []);
 
-  function loadClients() {
-    try {
-      const savedClients = localStorage.getItem("nexora-clients");
+  useEffect(() => {
+    function loadClients() {
+      try {
+        const clients = getClients();
 
-      if (!savedClients) {
+        const validClients = clients
+          .filter(
+            (client) =>
+              typeof client.id === "number" &&
+              typeof client.name === "string" &&
+              client.name.trim() !== ""
+          )
+          .map((client) => ({
+            id: client.id,
+            name: client.name,
+          }));
+
+        setClientOptions(validClients);
+      } catch {
+        console.error("Não foi possível carregar os clientes.");
         setClientOptions([]);
-        return;
       }
-
-      const parsedClients = JSON.parse(savedClients);
-
-      if (!Array.isArray(parsedClients)) {
-        setClientOptions([]);
-        return;
-      }
-
-      const validClients = parsedClients.filter(
-        (client): client is ClientOption =>
-          typeof client.id === "number" &&
-          typeof client.name === "string" &&
-          client.name.trim() !== ""
-      );
-
-      setClientOptions(validClients);
-    } catch {
-      console.error("Não foi possível carregar os clientes.");
-      setClientOptions([]);
     }
-  }
+
+    loadClients();
+
+    const unsubscribe = subscribeToClients(loadClients);
+
+    return unsubscribe;
+  }, []);
 
   function openNewActivity() {
-    loadClients();
     setForm(emptyForm);
     setEditingId(null);
     setModalOpen(true);
@@ -150,8 +138,6 @@ export default function AgendaPage() {
   }
 
   function handleEdit(activity: Activity) {
-    loadClients();
-
     setForm({
       title: activity.title,
       type: activity.type,
@@ -445,7 +431,7 @@ export default function AgendaPage() {
                   onChange={(event) =>
                     setForm({
                       ...form,
-                      type: event.target.value as ActivityType,
+                      type: event.target.value as Activity["type"],
                     })
                   }
                 >
