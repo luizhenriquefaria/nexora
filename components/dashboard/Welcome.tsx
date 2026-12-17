@@ -1,34 +1,56 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+function subscribeToTime() {
+  return () => {};
+}
+
+function getGreetingSnapshot() {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) {
+    return "Bom dia";
+  }
+
+  if (hour >= 12 && hour < 18) {
+    return "Boa tarde";
+  }
+
+  return "Boa noite";
+}
+
+function getDateSnapshot() {
+  return new Date()
+    .toLocaleDateString("pt-BR", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+    })
+    .toUpperCase();
+}
+
+function getServerGreetingSnapshot() {
+  return "Olá";
+}
+
+function getServerDateSnapshot() {
+  return "";
+}
 
 export default function Welcome() {
-  const [greeting, setGreeting] = useState("Olá");
-  const [currentDate, setCurrentDate] = useState("");
+  const greeting = useSyncExternalStore(
+    subscribeToTime,
+    getGreetingSnapshot,
+    getServerGreetingSnapshot
+  );
 
-  useEffect(() => {
-    const now = new Date();
-    const hour = now.getHours();
-
-    if (hour >= 5 && hour < 12) {
-      setGreeting("Bom dia");
-    } else if (hour >= 12 && hour < 18) {
-      setGreeting("Boa tarde");
-    } else {
-      setGreeting("Boa noite");
-    }
-
-    const formattedDate = now
-      .toLocaleDateString("pt-BR", {
-        weekday: "long",
-        day: "2-digit",
-        month: "long",
-      })
-      .toUpperCase();
-
-    setCurrentDate(formattedDate);
-  }, []);
+  const currentDate = useSyncExternalStore(
+    subscribeToTime,
+    getDateSnapshot,
+    getServerDateSnapshot
+  );
 
   return (
     <div className="welcome-row">

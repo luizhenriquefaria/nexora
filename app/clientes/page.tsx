@@ -324,6 +324,7 @@ export default function ClientesPage() {
   const [newClient, setNewClient] = useState<NewClient>(emptyForm);
 
   const [municipalities, setMunicipalities] = useState<Municipality[]>([]);
+  const [municipalitiesState, setMunicipalitiesState] = useState("");
   const [loadingCities, setLoadingCities] = useState(false);
   const [cepLoading, setCepLoading] = useState(false);
   const [cepMessage, setCepMessage] = useState("");
@@ -358,7 +359,6 @@ export default function ClientesPage() {
 
   useEffect(() => {
     if (!newClient.state) {
-      setMunicipalities([]);
       return;
     }
 
@@ -379,9 +379,11 @@ export default function ClientesPage() {
 
         const data: Municipality[] = await response.json();
         setMunicipalities(data);
+        setMunicipalitiesState(newClient.state);
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
           setMunicipalities([]);
+          setMunicipalitiesState("");
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -523,7 +525,11 @@ export default function ClientesPage() {
         municipality.nome.toLowerCase() === newClient.city.trim().toLowerCase()
     );
 
-    if (municipalities.length > 0 && !selectedCity) {
+    if (
+      municipalitiesState === newClient.state &&
+      municipalities.length > 0 &&
+      !selectedCity
+    ) {
       window.alert("Selecione uma cidade da lista de sugestões do IBGE.");
       return;
     }
@@ -953,7 +959,10 @@ export default function ClientesPage() {
                   />
 
                   <datalist id="client-municipalities">
-                    {municipalities.map((municipality) => (
+                    {(municipalitiesState === newClient.state
+                      ? municipalities
+                      : []
+                    ).map((municipality) => (
                       <option
                         key={municipality.id}
                         value={municipality.nome}

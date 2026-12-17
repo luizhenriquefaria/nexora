@@ -11,10 +11,17 @@ export type Activity = {
   time: string;
   description: string;
   status: ActivityStatus;
+  clientId?: number;
+  routeId?: number;
+  routeStopId?: number;
 };
 
 const STORAGE_KEY = "nexora-agenda";
 const CHANGE_EVENT = "nexora-agenda-updated";
+
+const EMPTY_ACTIVITIES: Activity[] = [];
+
+let cachedActivities: Activity[] | null = null;
 
 export function getActivities(): Activity[] {
   if (typeof window === "undefined") return [];
@@ -26,17 +33,27 @@ export function getActivities(): Activity[] {
 
     const parsed: unknown = JSON.parse(saved);
 
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed as Activity[];
+    return Array.isArray(parsed) ? (parsed as Activity[]) : [];
   } catch {
     console.error("Não foi possível carregar as atividades.");
     return [];
   }
 }
 
+export function getActivitiesSnapshot(): Activity[] {
+  if (typeof window === "undefined") return EMPTY_ACTIVITIES;
+
+  if (cachedActivities === null) {
+    cachedActivities = getActivities();
+  }
+
+  return cachedActivities;
+}
+
 export function saveActivities(activities: Activity[]): void {
   if (typeof window === "undefined") return;
+
+  cachedActivities = activities;
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
 
@@ -46,12 +63,11 @@ export function saveActivities(activities: Activity[]): void {
 export function subscribeToActivities(
   callback: (activities: Activity[]) => void
 ): () => void {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
+  if (typeof window === "undefined") return () => {};
 
   function handleChange() {
-    callback(getActivities());
+    cachedActivities = getActivities();
+    callback(cachedActivities);
   }
 
   function handleStorage(event: StorageEvent) {

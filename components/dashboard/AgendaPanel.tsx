@@ -1,36 +1,46 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import SectionTitle from "../ui/SectionTitle";
 import {
-  getActivities,
+  getActivitiesSnapshot,
   subscribeToActivities,
   type Activity,
 } from "@/lib/storage/agenda";
 
+const EMPTY_ACTIVITIES: Activity[] = [];
+
+function subscribeToToday() {
+  return () => {};
+}
+
+function getTodaySnapshot() {
+  const currentDate = new Date();
+
+  return [
+    currentDate.getFullYear(),
+    String(currentDate.getMonth() + 1).padStart(2, "0"),
+    String(currentDate.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function getServerTodaySnapshot() {
+  return "";
+}
+
 export default function AgendaPanel() {
-  const [activities, setActivities] = useState<Activity[]>([]);
-  const [today, setToday] = useState("");
+  const activities = useSyncExternalStore(
+    (callback) => subscribeToActivities(() => callback()),
+    getActivitiesSnapshot,
+    () => EMPTY_ACTIVITIES
+  );
 
-  useEffect(() => {
-    const currentDate = new Date();
-
-    const formattedDate = [
-      currentDate.getFullYear(),
-      String(currentDate.getMonth() + 1).padStart(2, "0"),
-      String(currentDate.getDate()).padStart(2, "0"),
-    ].join("-");
-
-    setToday(formattedDate);
-    setActivities(getActivities());
-
-    const unsubscribe = subscribeToActivities((updatedActivities) => {
-      setActivities(updatedActivities);
-    });
-
-    return unsubscribe;
-  }, []);
+  const today = useSyncExternalStore(
+    subscribeToToday,
+    getTodaySnapshot,
+    getServerTodaySnapshot
+  );
 
   const todayActivities = activities
     .filter((activity) => activity.date === today)

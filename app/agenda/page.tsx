@@ -1,13 +1,14 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 
 import {
-  getActivities,
+  getActivitiesSnapshot,
   saveActivities,
+  subscribeToActivities,
   type Activity,
 } from "@/lib/storage/agenda";
 
@@ -32,39 +33,45 @@ const emptyForm: ActivityForm = {
   description: "",
 };
 
+const EMPTY_ACTIVITIES: Activity[] = [];
+
+function subscribeToToday() {
+  return () => {};
+}
+
+function getTodaySnapshot() {
+  const currentDate = new Date();
+
+  return [
+    currentDate.getFullYear(),
+    String(currentDate.getMonth() + 1).padStart(2, "0"),
+    String(currentDate.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function getServerTodaySnapshot() {
+  return "";
+}
+
 export default function AgendaPage() {
-  const [activities, setActivities] = useState<Activity[]>([]);
+  const activities = useSyncExternalStore(
+    (callback) => subscribeToActivities(() => callback()),
+    getActivitiesSnapshot,
+    () => EMPTY_ACTIVITIES
+  );
+
+  const today = useSyncExternalStore(
+    subscribeToToday,
+    getTodaySnapshot,
+    getServerTodaySnapshot
+  );
+
   const [clientOptions, setClientOptions] = useState<ClientOption[]>([]);
-  const [storageLoaded, setStorageLoaded] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState("Todos");
   const [typeFilter, setTypeFilter] = useState("Todos");
-  const [today, setToday] = useState("");
   const [form, setForm] = useState<ActivityForm>(emptyForm);
-
-  useEffect(() => {
-    setActivities(getActivities());
-    setStorageLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!storageLoaded) return;
-
-    saveActivities(activities);
-  }, [activities, storageLoaded]);
-
-  useEffect(() => {
-    const currentDate = new Date();
-
-    const formattedDate = [
-      currentDate.getFullYear(),
-      String(currentDate.getMonth() + 1).padStart(2, "0"),
-      String(currentDate.getDate()).padStart(2, "0"),
-    ].join("-");
-
-    setToday(formattedDate);
-  }, []);
 
   useEffect(() => {
     function loadClients() {
@@ -115,13 +122,13 @@ export default function AgendaPage() {
     }
 
     if (editingId !== null) {
-      setActivities((current) =>
-        current.map((activity) =>
-          activity.id === editingId
-            ? { ...activity, ...form }
-            : activity
-        )
+      const updatedActivities = activities.map((activity) =>
+        activity.id === editingId
+          ? { ...activity, ...form }
+          : activity
       );
+
+      saveActivities(updatedActivities);
     } else {
       const newActivity: Activity = {
         id: Math.max(0, ...activities.map((item) => item.id)) + 1,
@@ -129,7 +136,7 @@ export default function AgendaPage() {
         status: "Pendente",
       };
 
-      setActivities((current) => [...current, newActivity]);
+      saveActivities([...activities, newActivity]);
     }
 
     setForm(emptyForm);
@@ -158,14 +165,14 @@ export default function AgendaPage() {
 
     if (!confirmed) return;
 
-    setActivities((current) =>
-      current.filter((item) => item.id !== activity.id)
+    saveActivities(
+      activities.filter((item) => item.id !== activity.id)
     );
   }
 
   function toggleStatus(activity: Activity) {
-    setActivities((current) =>
-      current.map((item) =>
+    saveActivities(
+      activities.map((item) =>
         item.id === activity.id
           ? {
               ...item,
