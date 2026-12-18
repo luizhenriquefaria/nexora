@@ -4,6 +4,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Sidebar from "../../components/layout/Sidebar";
 import Topbar from "../../components/layout/Topbar";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
 import {
   getClients,
   saveClients,
@@ -636,12 +640,13 @@ export default function ClientesPage() {
               </p>
             </div>
 
-            <button
-              className="clients-new-button"
-              onClick={openNewClient}
-            >
-              + Novo cliente
-            </button>
+<Button
+  variant="primary"
+  onClick={openNewClient}
+  leftIcon={<span>+</span>}
+>
+  Novo cliente
+</Button>
           </section>
 
           <section className="clients-stats">
@@ -731,24 +736,27 @@ export default function ClientesPage() {
                         </span>
                       </td>
                       <td>
-                        <div className="client-row-actions">
-                          <button
-                            type="button"
-                            onClick={() => handleEdit(client)}
-                            aria-label={`Editar ${client.name}`}
-                          >
-                            Editar
-                          </button>
+<div className="client-row-actions">
+  <Button
+    type="button"
+    variant="ghost"
+    size="sm"
+    onClick={() => handleEdit(client)}
+    aria-label={`Editar ${client.name}`}
+  >
+    Editar
+  </Button>
 
-                          <button
-                            type="button"
-                            className="delete"
-                            onClick={() => handleDelete(client)}
-                            aria-label={`Excluir ${client.name}`}
-                          >
-                            Excluir
-                          </button>
-                        </div>
+  <Button
+    type="button"
+    variant="danger"
+    size="sm"
+    onClick={() => handleDelete(client)}
+    aria-label={`Excluir ${client.name}`}
+  >
+    Excluir
+  </Button>
+</div>
                       </td>
                     </tr>
                   ))}
@@ -772,295 +780,250 @@ export default function ClientesPage() {
         </div>
       </main>
 
-      {modalOpen && (
-        <div
-          className="client-modal-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setModalOpen(false);
-            }
-          }}
-        >
-          <section
-            className="client-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="client-modal-title"
-          >
-            <div className="client-modal-header">
-              <div>
-                <span className="clients-eyebrow">CARTEIRA COMERCIAL</span>
-                <h2 id="client-modal-title">
-                  {editingClientId !== null ? "Editar cliente" : "Novo cliente"}
-                </h2>
-                <p>Preencha os dados para cadastrar o cliente.</p>
-              </div>
-
-              <button
-                type="button"
-                className="client-modal-close"
-                onClick={() => setModalOpen(false)}
-                aria-label="Fechar"
-              >
-                ×
-              </button>
+     
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingClientId !== null ? "Editar cliente" : "Novo cliente"}
+      >
+        <form onSubmit={handleSubmit}>
+          <div className="client-form-grid">
+            <div className="client-form-full">
+              <Input
+                label={`Nome ${newClient.type === "PJ" ? "da empresa" : "completo"}`}
+                required
+                autoFocus
+                value={newClient.name}
+                onChange={(event) => updateField("name", event.target.value)}
+                placeholder="Digite o nome"
+                name="name"
+              />
             </div>
 
-            <form onSubmit={handleSubmit}>
-              <div className="client-form-grid">
-                <label className="client-form-full">
-                  Nome {newClient.type === "PJ" ? "da empresa" : "completo"}
-                  <input
-                    required
-                    autoFocus
-                    value={newClient.name}
-                    onChange={(event) =>
-                      updateField("name", event.target.value)
-                    }
-                    placeholder="Digite o nome"
-                  />
-                </label>
+            <div className="client-form-full">
+              <Input
+                label="CPF / CNPJ"
+                name="document"
+                value={newClient.document}
+                disabled={newClient.documentOptional}
+                onChange={(event) => handleDocumentChange(event.target.value)}
+                placeholder="Digite o CPF ou CNPJ"
+                maxLength={18}
+                autoComplete="off"
+              />
 
-                <label className="client-form-full">
-                  CPF / CNPJ
-                  <input
-                    value={newClient.document}
-                    disabled={newClient.documentOptional}
-                    onChange={(event) =>
-                      handleDocumentChange(event.target.value)
-                    }
-                    placeholder="Digite o CPF ou CNPJ"
-                    maxLength={18}
-                    autoComplete="off"
-                  />
-
-                  {!newClient.documentOptional && (
-                    <span
-                      className="client-document-feedback"
-                      style={{
-                        color: documentStatus.valid
-                          ? "#27834a"
-                          : documentStatus.complete
-                            ? "#c43b3b"
-                            : "inherit",
-                      }}
-                    >
-                      {documentStatus.message}
-                      {documentStatus.type
-                        ? ` Identificado como ${documentStatus.type}.`
-                        : ""}
-                    </span>
-                  )}
-                </label>
-
-                <label className="client-form-full">
-                  <span className="client-checkbox-row">
-                    <input
-                      type="checkbox"
-                      checked={newClient.documentOptional}
-                      onChange={(event) => {
-                        const checked = event.target.checked;
-
-                        setNewClient((current) => ({
-                          ...current,
-                          documentOptional: checked,
-                          document: checked ? "" : current.document,
-                        }));
-                      }}
-                    />
-                    Não tenho o CPF/CNPJ deste cliente
-                  </span>
-                </label>
-
-                {newClient.documentOptional && (
-                  <label>
-                    Tipo de pessoa
-                    <select
-                      value={newClient.type}
-                      onChange={(event) =>
-                        updateField(
-                          "type",
-                          event.target.value as "PF" | "PJ"
-                        )
-                      }
-                    >
-                      <option value="PJ">Pessoa jurídica</option>
-                      <option value="PF">Pessoa física</option>
-                    </select>
-                  </label>
-                )}
-
-                <div className="client-form-full">
-                  <h3>Endereço</h3>
-                  <p>Informe o CEP para preencher automaticamente ou digite os dados manualmente.</p>
-                </div>
-
-                <label>
-                  CEP
-                  <input
-                    value={newClient.zipCode}
-                    onChange={(event) =>
-                      updateField(
-                        "zipCode",
-                        event.target.value
-                          .replace(/\D/g, "")
-                          .slice(0, 8)
-                          .replace(/^(\d{5})(\d)/, "$1-$2")
-                      )
-                    }
-                    onBlur={lookupCep}
-                    placeholder="00000-000"
-                    maxLength={9}
-                    inputMode="numeric"
-                  />
-                  <span className="client-document-feedback">
-                    {cepLoading ? "Consultando CEP..." : cepMessage}
-                  </span>
-                </label>
-
-                <label>
-                  Estado
-                  <select
-                    required
-                    value={newClient.state}
-                    onChange={(event) => {
-                      setNewClient((current) => ({
-                        ...current,
-                        state: event.target.value,
-                        city: "",
-                      }));
-                    }}
-                  >
-                    <option value="">Selecione o estado</option>
-                    {states.map(([uf, name]) => (
-                      <option key={uf} value={uf}>
-                        {name} ({uf})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="client-form-full">
-                  Cidade
-                  <input
-                    required
-                    list="client-municipalities"
-                    value={newClient.city}
-                    onChange={(event) =>
-                      updateField("city", event.target.value)
-                    }
-                    placeholder={
-                      newClient.state
-                        ? "Digite para buscar a cidade"
-                        : "Selecione primeiro o estado"
-                    }
-                    disabled={!newClient.state}
-                    autoComplete="off"
-                  />
-
-                  <datalist id="client-municipalities">
-                    {(municipalitiesState === newClient.state
-                      ? municipalities
-                      : []
-                    ).map((municipality) => (
-                      <option
-                        key={municipality.id}
-                        value={municipality.nome}
-                      />
-                    ))}
-                  </datalist>
-
-                  <span className="client-document-feedback">
-                    {loadingCities
-                      ? "Carregando municípios..."
-                      : newClient.state
-                        ? "Sugestões fornecidas pelo IBGE."
-                        : "As cidades serão exibidas após selecionar o estado."}
-                  </span>
-                </label>
-
-                <label className="client-form-full">
-                  Rua / Avenida
-                  <input
-                    value={newClient.street}
-                    onChange={(event) =>
-                      updateField("street", event.target.value)
-                    }
-                    placeholder="Nome da rua ou avenida"
-                  />
-                </label>
-
-                <label>
-                  Número
-                  <input
-                    value={newClient.number}
-                    onChange={(event) =>
-                      updateField("number", event.target.value)
-                    }
-                    placeholder="Número"
-                  />
-                </label>
-
-                <label>
-                  Bairro
-                  <input
-                    value={newClient.neighborhood}
-                    onChange={(event) =>
-                      updateField("neighborhood", event.target.value)
-                    }
-                    placeholder="Bairro"
-                  />
-                </label>
-
-                <label className="client-form-full">
-                  Complemento
-                  <input
-                    value={newClient.complement}
-                    onChange={(event) =>
-                      updateField("complement", event.target.value)
-                    }
-                    placeholder="Sala, bloco, referência..."
-                  />
-                </label>
-
-                <label className="client-form-full">
-                  Segmento
-                  <select
-                    required
-                    value={newClient.segment}
-                    onChange={(event) =>
-                      updateField("segment", event.target.value)
-                    }
-                  >
-                    <option value="">Selecione um segmento</option>
-                    <option value="Automotivo">Automotivo</option>
-                    <option value="Industrial">Industrial</option>
-                    <option value="Pintura">Pintura</option>
-                    <option value="Construção">Construção</option>
-                    <option value="Outro">Outro</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="client-form-actions">
-                <button
-                  type="button"
-                  className="client-cancel-button"
-                  onClick={() => setModalOpen(false)}
+              {!newClient.documentOptional && (
+                <span
+                  className="client-document-feedback"
+                  style={{
+                    color: documentStatus.valid
+                      ? "#27834a"
+                      : documentStatus.complete
+                        ? "#c43b3b"
+                        : "inherit",
+                  }}
                 >
-                  Cancelar
-                </button>
+                  {documentStatus.message}
+                  {documentStatus.type
+                    ? ` Identificado como ${documentStatus.type}.`
+                    : ""}
+                </span>
+              )}
+            </div>
 
-                <button type="submit" className="clients-new-button">
-                  {editingClientId !== null
-                    ? "Salvar alterações"
-                    : "Cadastrar cliente"}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
+            <label className="client-form-full">
+              <span className="client-checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={newClient.documentOptional}
+                  onChange={(event) => {
+                    const checked = event.target.checked;
+
+                    setNewClient((current) => ({
+                      ...current,
+                      documentOptional: checked,
+                      document: checked ? "" : current.document,
+                    }));
+                  }}
+                />
+                Não tenho o CPF/CNPJ deste cliente
+              </span>
+            </label>
+
+            {newClient.documentOptional && (
+              <Select
+                label="Tipo de pessoa"
+                name="type"
+                value={newClient.type}
+                onChange={(event) =>
+                  updateField("type", event.target.value as "PF" | "PJ")
+                }
+              >
+                <option value="PJ">Pessoa jurídica</option>
+                <option value="PF">Pessoa física</option>
+              </Select>
+            )}
+
+            <div className="client-form-full">
+              <h3>Endereço</h3>
+              <p>
+                Informe o CEP para preencher automaticamente ou digite os
+                dados manualmente.
+              </p>
+            </div>
+
+            <Input
+              label="CEP"
+              name="zipCode"
+              value={newClient.zipCode}
+              onChange={(event) =>
+                updateField(
+                  "zipCode",
+                  event.target.value
+                    .replace(/\D/g, "")
+                    .slice(0, 8)
+                    .replace(/^(\d{5})(\d)/, "$1-$2")
+                )
+              }
+              onBlur={lookupCep}
+              placeholder="00000-000"
+              maxLength={9}
+              inputMode="numeric"
+              hint={cepLoading ? "Consultando CEP..." : cepMessage}
+            />
+
+            <Select
+              label="Estado"
+              name="state"
+              required
+              value={newClient.state}
+              onChange={(event) => {
+                setNewClient((current) => ({
+                  ...current,
+                  state: event.target.value,
+                  city: "",
+                }));
+              }}
+            >
+              <option value="">Selecione o estado</option>
+              {states.map(([uf, name]) => (
+                <option key={uf} value={uf}>
+                  {name} ({uf})
+                </option>
+              ))}
+            </Select>
+
+            <div className="client-form-full">
+              <Input
+                label="Cidade"
+                name="city"
+                required
+                list="client-municipalities"
+                value={newClient.city}
+                onChange={(event) => updateField("city", event.target.value)}
+                placeholder={
+                  newClient.state
+                    ? "Digite para buscar a cidade"
+                    : "Selecione primeiro o estado"
+                }
+                disabled={!newClient.state}
+                autoComplete="off"
+                hint={
+                  loadingCities
+                    ? "Carregando municípios..."
+                    : newClient.state
+                      ? "Sugestões fornecidas pelo IBGE."
+                      : "As cidades serão exibidas após selecionar o estado."
+                }
+              />
+
+              <datalist id="client-municipalities">
+                {(municipalitiesState === newClient.state
+                  ? municipalities
+                  : []
+                ).map((municipality) => (
+                  <option key={municipality.id} value={municipality.nome} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className="client-form-full">
+              <Input
+                label="Rua / Avenida"
+                name="street"
+                value={newClient.street}
+                onChange={(event) => updateField("street", event.target.value)}
+                placeholder="Nome da rua ou avenida"
+              />
+            </div>
+
+            <Input
+              label="Número"
+              name="number"
+              value={newClient.number}
+              onChange={(event) => updateField("number", event.target.value)}
+              placeholder="Número"
+            />
+
+            <Input
+              label="Bairro"
+              name="neighborhood"
+              value={newClient.neighborhood}
+              onChange={(event) =>
+                updateField("neighborhood", event.target.value)
+              }
+              placeholder="Bairro"
+            />
+
+            <div className="client-form-full">
+              <Input
+                label="Complemento"
+                name="complement"
+                value={newClient.complement}
+                onChange={(event) =>
+                  updateField("complement", event.target.value)
+                }
+                placeholder="Sala, bloco, referência..."
+              />
+            </div>
+
+            <div className="client-form-full">
+              <Select
+                label="Segmento"
+                name="segment"
+                required
+                value={newClient.segment}
+                onChange={(event) =>
+                  updateField("segment", event.target.value)
+                }
+              >
+                <option value="">Selecione um segmento</option>
+                <option value="Automotivo">Automotivo</option>
+                <option value="Industrial">Industrial</option>
+                <option value="Pintura">Pintura</option>
+                <option value="Construção">Construção</option>
+                <option value="Outro">Outro</option>
+              </Select>
+            </div>
+          </div>
+
+<div className="client-form-actions">
+  <Button
+    type="button"
+    variant="secondary"
+    onClick={() => setModalOpen(false)}
+  >
+    Cancelar
+  </Button>
+
+  <Button type="submit" variant="primary">
+    {editingClientId !== null
+      ? "Salvar alterações"
+      : "Cadastrar cliente"}
+  </Button>
+</div>
+        </form>
+      </Modal>
     </div>
   );
 }

@@ -136,9 +136,6 @@ a { color: inherit; text-decoration: none; }
 .welcome-row h1 { margin: 10px 0 6px; font-size: 27px; letter-spacing: -.7px; font-weight: 650; }
 .welcome-row h1 span { color: var(--gold); font-size: 18px; }
 .welcome-row p { color: var(--muted); margin: 0; font-size: 12px; }
-.primary-button { border: 0; border-radius: 7px; padding: 11px 16px; background: var(--gold); color: #1b241c; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.primary-button:hover { background: #e7b52d; }
-.primary-button span { font-size: 16px; vertical-align: -1px; margin-right: 5px; }
 
 .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 17px; }
 .metric-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
@@ -265,7 +262,6 @@ td strong { color: #dce4d8; font-weight: 550; }
   .welcome-row { align-items: flex-start; flex-direction: column; margin-bottom: 20px; }
   .welcome-row h1 { font-size: 24px; }
   .welcome-row p { line-height: 1.5; }
-  .primary-button { align-self: stretch; }
   .metrics-grid { gap: 9px; }
   .metric-card { padding: 13px 11px; }
   .metric-top { font-size: 9px; }
@@ -321,7 +317,6 @@ body {
 .welcome-row h1 { font-size: 30px; }
 .welcome-row h1 span { font-size: 21px; }
 .welcome-row p { font-size: 14px; }
-.primary-button { font-size: 14px; }
 
 /* Indicadores */
 .metric-top { font-size: 13px; }
@@ -641,30 +636,6 @@ td { font-size: 13px; }
   }
 }
 
-/* BOTÃO NOVO CLIENTE */
-
-.clients-new-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 18px;
-  color: #17251e;
-  background: var(--gold);
-  border: none;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-.clients-new-button:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
 /* MODAL DE CLIENTES */
 
 .client-modal-overlay {
@@ -777,44 +748,6 @@ td { font-size: 13px; }
   margin-top: 30px;
   padding-top: 20px;
   border-top: 1px solid var(--border);
-}
-
-.client-cancel-button {
-  min-height: 42px;
-  padding: 0 18px;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.client-cancel-button:hover {
-  border-color: var(--green);
-}
-
-@media (max-width: 600px) {
-  .client-modal {
-    padding: 22px 18px;
-  }
-
-  .client-form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .client-form-full {
-    grid-column: auto;
-  }
-
-  .client-form-actions {
-    flex-direction: column-reverse;
-  }
-
-  .client-form-actions button {
-    width: 100%;
-  }
 }
 
 /* ========================================
@@ -1071,33 +1004,6 @@ td { font-size: 13px; }
   border: 0;
 }
 
-.agenda-item-actions button {
-  min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  transition: background .2s, border-color .2s;
-}
-
-.agenda-item-actions button:hover {
-  border-color: var(--green);
-  background: rgba(141, 168, 141, .12);
-}
-
-.agenda-item-actions button.delete {
-  border-color: rgba(220, 70, 70, .2);
-  background: transparent;
-  color: #ef8585;
-}
-
-.agenda-item-actions button.delete:hover {
-  border-color: rgba(220, 70, 70, .5);
-  background: rgba(220, 70, 70, .1);
-}
 
 /* Estado vazio */
 .empty-state {
@@ -1239,11 +1145,6 @@ td { font-size: 13px; }
   font-weight: 600;
 }
 
-.modal-actions .primary-button {
-  border: 0;
-  background: var(--gold);
-  color: #17251e;
-}
 
 /* Responsividade */
 @media (max-width: 900px) {
@@ -1273,10 +1174,6 @@ td { font-size: 13px; }
   .page-heading {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .page-heading .primary-button {
-    width: 100%;
   }
 
   .agenda-panel {
@@ -1389,27 +1286,6 @@ td { font-size: 13px; }
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.3px;
-}
-
-.routes-primary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 11px 17px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--gold);
-  color: #17251e;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: filter 0.2s, transform 0.2s;
-}
-
-.routes-primary-button:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
 }
 
 .routes-toolbar {
@@ -1900,12 +1776,6 @@ td { font-size: 13px; }
     line-height: 1.6;
   }
 
-  .routes-primary-button {
-    padding: 10px 11px;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-
   .routes-toolbar {
     align-items: flex-start;
     flex-direction: column;
@@ -1931,4 +1801,627 @@ td { font-size: 13px; }
   .routes-stops-section {
     padding: 14px;
   }
+}
+
+/* =========================================
+   NEXORA — BUTTON SYSTEM
+========================================= */
+
+.nx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-family: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.nx-button:focus-visible {
+  outline: 2px solid var(--gold, #d9a31a);
+  outline-offset: 3px;
+}
+
+.nx-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.nx-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Tamanhos */
+
+.nx-button--sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.nx-button--md {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.nx-button--lg {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+/* Variantes */
+
+.nx-button--primary {
+  background: #d9a31a;
+  color: #17251e;
+}
+
+.nx-button--primary:hover:not(:disabled) {
+  background: #e6b52e;
+  box-shadow: 0 4px 14px rgb(217 163 26 / 16%);
+}
+
+.nx-button--secondary {
+  background: #26372e;
+  color: #e3e8da;
+  border-color: rgb(227 232 218 / 10%);
+}
+
+.nx-button--secondary:hover:not(:disabled) {
+  background: #304438;
+  border-color: rgb(227 232 218 / 18%);
+}
+
+.nx-button--ghost {
+  background: transparent;
+  color: #b8c5b8;
+}
+
+.nx-button--ghost:hover:not(:disabled) {
+  background: rgb(227 232 218 / 7%);
+  color: #e3e8da;
+}
+
+.nx-button--danger {
+  background: rgb(190 70 70 / 12%);
+  color: #ef9292;
+  border-color: rgb(190 70 70 / 20%);
+}
+
+.nx-button--danger:hover:not(:disabled) {
+  background: rgb(190 70 70 / 20%);
+}
+
+/* Loading */
+
+.nx-button-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: nx-button-spin 650ms linear infinite;
+}
+
+@keyframes nx-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   NEXORA — SHARED FORM SYSTEM
+========================================= */
+
+/* Campos */
+
+.client-form-grid input,
+.client-form-grid select,
+.modal-content input,
+.modal-content select,
+.modal-content textarea {
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.client-form-grid input:focus,
+.client-form-grid select:focus,
+.modal-content input:focus,
+.modal-content select:focus,
+.modal-content textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(217 163 26 / 10%);
+}
+
+/* Modais */
+
+.client-modal,
+.modal-content {
+  border-radius: 18px;
+  box-shadow:
+    0 24px 80px rgb(0 0 0 / 38%),
+    0 0 0 1px rgb(227 232 218 / 3%);
+}
+
+/* Fundos */
+
+.client-modal-overlay,
+.modal-overlay {
+  background: rgb(8 15 11 / 76%);
+  backdrop-filter: blur(7px);
+}
+
+/* Botões de fechar */
+
+.client-modal-close,
+.modal-header > button {
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.client-modal-close:hover,
+.modal-header > button:hover {
+  color: var(--gold);
+  background: var(--surface-2);
+  border-color: var(--gold);
+}
+
+/* Ações */
+
+.client-form-actions,
+.modal-actions {
+  border-color: rgb(227 232 218 / 9%);
+}
+
+
+/* NEXORA — INPUT COMPONENT */
+
+.nx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nx-field-label {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nx-input {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.nx-input::placeholder {
+  color: var(--muted);
+}
+
+.nx-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(217 163 26 / 10%);
+}
+
+.nx-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nx-input--error {
+  border-color: #c43b3b;
+}
+
+.nx-field-message {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.nx-field-message.is-error {
+  color: #ef9292;
+}
+
+/* NEXORA — SELECT COMPONENT */
+
+.nx-select {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 36px 0 13px;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.nx-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(217 163 26 / 10%);
+}
+
+.nx-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nx-select--error {
+  border-color: #c43b3b;
+}
+
+.nx-select option {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* NEXORA — TEXTAREA COMPONENT */
+.nx-textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.nx-textarea::placeholder {
+  color: var(--muted);
+}
+
+.nx-textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(217 163 26 / 10%);
+}
+
+.nx-textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nx-textarea--error {
+  border-color: #c43b3b;
+}
+
+/* NEXORA — SHARED MODAL */
+.nx-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgb(8 15 11 / 76%);
+  backdrop-filter: blur(7px);
+}
+
+.nx-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 38%);
+}
+
+.nx-modal--large {
+  max-width: 720px;
+}
+
+.nx-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nx-modal-header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.nx-modal-header p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.nx-modal-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.nx-modal-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 22px;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.nx-modal-close:hover {
+  color: var(--gold);
+  background: var(--surface-2);
+  border-color: var(--gold);
+}
+
+@media (max-width: 600px) {
+  .nx-modal-overlay {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .nx-modal {
+    max-height: calc(100vh - 24px);
+    border-radius: 16px;
+  }
+
+  .nx-modal-header {
+    padding: 20px;
+  }
+}
+
+/* NEXORA — AGENDA MODAL FORM FIX */
+
+.nx-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 24px;
+}
+
+.nx-modal form > label,
+.nx-modal .form-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nx-modal form input:not([type="checkbox"]),
+.nx-modal form select,
+.nx-modal form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.nx-modal form textarea {
+  min-height: 90px;
+  padding: 12px 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.nx-modal form input::placeholder,
+.nx-modal form textarea::placeholder {
+  color: var(--muted);
+}
+
+.nx-modal form input:focus,
+.nx-modal form select:focus,
+.nx-modal form textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(217 163 26 / 10%);
+}
+
+.nx-modal form input:disabled,
+.nx-modal form select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nx-modal form select option {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.nx-modal .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.nx-modal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.nx-modal .modal-actions button {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nx-modal .modal-actions button:not(.nx-button--primary) {
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.nx-modal .modal-actions button.nx-button--primary {
+  color: #17251e;
+  background: var(--gold);
+  border: 1px solid var(--gold);
+}
+
+.nx-modal .modal-actions button:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 520px) {
+  .nx-modal form {
+    padding: 18px;
+    gap: 15px;
+  }
+
+  .nx-modal .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .nx-modal .modal-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Oportunidades */
+.opportunities-page .metric-card strong { font-size: 21px; }
+.opportunities-section-heading { align-items: center; gap: 16px; }
+.opportunities-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) minmax(160px, 1fr) minmax(160px, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.opportunities-filters .nx-field { margin: 0; }
+.opportunities-table-wrap { margin-top: 8px; }
+.opportunities-table { min-width: 900px; }
+.opportunities-table th { white-space: nowrap; }
+.opportunities-table td { vertical-align: middle; }
+.opportunity-title-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.opportunity-title-button:hover { color: var(--green); }
+.opportunity-subtitle {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.opportunity-stage {
+  display: inline-flex;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.opportunity-stage.stage-ganha { color: #8dbb91; }
+.opportunity-stage.stage-perdida { color: #d99a8a; }
+.opportunity-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.opportunity-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.opportunity-history-list h3 { margin: 8px 0 0; font-size: 14px; }
+.opportunity-history-list article {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.opportunity-history-list article strong,
+.opportunity-history-list article span { display: block; }
+.opportunity-history-list article span,
+.opportunity-history-list article p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.opportunity-detail-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.opportunity-detail-value span { color: var(--muted); font-size: 12px; }
+.opportunity-detail-value strong { font-size: 18px; }
+@media (max-width: 760px) {
+  .opportunities-filters { grid-template-columns: 1fr; }
+  .opportunities-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .opportunity-actions { justify-content: flex-start; }
 }

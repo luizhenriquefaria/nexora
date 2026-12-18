@@ -2,6 +2,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import Button from "@/components/ui/Button";
 
 function subscribeToTime() {
   return () => {};
@@ -69,9 +71,15 @@ export default function Welcome() {
         </p>
       </div>
 
-      <button className="primary-button">
-        <span>＋</span> Nova atividade
-      </button>
+  <Link href="/agenda" className="welcome-action-link">
+  <Button
+    type="button"
+    variant="primary"
+    leftIcon={<span>＋</span>}
+  >
+    Nova atividade
+  </Button>
+</Link>
     </div>
   );
 }

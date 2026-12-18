@@ -2,14 +2,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 import Icon from "@/components/ui/Icon";
+import Button from "@/components/ui/Button";
+
 import {
   getClients,
   subscribeToClients,
   type Client,
 } from "@/lib/storage/clients";
+
 import {
   getRoutes,
   saveRoutes,
@@ -17,6 +22,18 @@ import {
   type Route,
   type RouteStop,
 } from "@/lib/storage/routes";
+
+const RouteMap = dynamic(
+  () => import("@/components/routes/RouteMap"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="routes-map-message">
+        Carregando mapa...
+      </div>
+    ),
+  }
+);
 
 function today() {
   const date = new Date();
@@ -81,7 +98,9 @@ export default function RoutesPage() {
 
   const segments = useMemo(
     () =>
-      [...new Set(clients.map((client) => client.segment).filter(Boolean))].sort(),
+      [...new Set(
+        clients.map((client) => client.segment).filter(Boolean)
+      )].sort(),
     [clients]
   );
 
@@ -154,7 +173,10 @@ export default function RoutesPage() {
   function updateRoute(updatedRoute: Route) {
     const updated = routes.map((route) =>
       route.id === updatedRoute.id
-        ? { ...updatedRoute, updatedAt: new Date().toISOString() }
+        ? {
+            ...updatedRoute,
+            updatedAt: new Date().toISOString(),
+          }
         : route
     );
 
@@ -167,7 +189,10 @@ export default function RoutesPage() {
 
     const stop: RouteStop = {
       id:
-        Math.max(0, ...selectedRoute.stops.map((item) => item.id)) + 1,
+        Math.max(
+          0,
+          ...selectedRoute.stops.map((item) => item.id)
+        ) + 1,
       clientId: client.id,
       clientName: client.name,
       address: {
@@ -200,7 +225,10 @@ export default function RoutesPage() {
         order: index + 1,
       }));
 
-    updateRoute({ ...selectedRoute, stops });
+    updateRoute({
+      ...selectedRoute,
+      stops,
+    });
   }
 
   function moveStop(stopId: number, direction: -1 | 1) {
@@ -250,19 +278,28 @@ export default function RoutesPage() {
         <div className="page-content routes-page">
           <div className="routes-header">
             <div>
-              <span className="page-eyebrow">GESTÃO COMERCIAL</span>
+              <span className="page-eyebrow">
+                GESTÃO COMERCIAL
+              </span>
+
               <h1>Rotas e visitas</h1>
+
               <p>
                 Planeje seus deslocamentos e organize suas visitas comerciais.
               </p>
             </div>
-
-            <button className="routes-primary-button" onClick={createRoute}>
-              <Icon size={17}>
-                <path d="M12 5v14M5 12h14" />
-              </Icon>
-              Nova rota
-            </button>
+<Button
+  type="button"
+  variant="primary"
+  onClick={createRoute}
+  leftIcon={
+    <Icon size={17}>
+      <path d="M12 5v14M5 12h14" />
+    </Icon>
+  }
+>
+  Nova rota
+</Button>
           </div>
 
           <div className="routes-toolbar">
@@ -275,7 +312,9 @@ export default function RoutesPage() {
               <input
                 type="date"
                 value={selectedDate}
-                onChange={(event) => changeRouteDate(event.target.value)}
+                onChange={(event) =>
+                  changeRouteDate(event.target.value)
+                }
               />
             </div>
 
@@ -291,41 +330,30 @@ export default function RoutesPage() {
               <div className="routes-map-header">
                 <div>
                   <h2>Mapa da rota</h2>
-                  <p>Visualização geográfica</p>
+                  <p>Visualização geográfica aproximada</p>
                 </div>
 
                 <span className="routes-map-badge">
-                  Integração pendente
+                  Mapa integrado
                 </span>
               </div>
 
-              <div className="routes-map-placeholder">
-                <div className="routes-map-content">
-                  <div className="routes-map-icon">
-                    <Icon size={32}>
-                      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                      <circle cx="12" cy="10" r="2.5" />
-                    </Icon>
-                  </div>
-
-                  <h3>O mapa será exibido aqui</h3>
-
-                  <p>
-                    A integração geográfica será adicionada em uma próxima
-                    etapa. Suas paradas já podem ser organizadas normalmente.
-                  </p>
-                </div>
-              </div>
+              <RouteMap
+                stops={selectedRoute?.stops ?? []}
+              />
 
               <div className="routes-map-footer">
                 <span>
                   <Icon size={15}>
                     <MapPinIcon />
                   </Icon>
+
                   {selectedRoute?.stops.length ?? 0} paradas planejadas
                 </span>
 
-                <span>Otimização de trajeto ainda não disponível</span>
+                <span>
+                  Localização aproximada por cidade · Sem otimização de trajeto
+                </span>
               </div>
             </section>
 
@@ -359,6 +387,7 @@ export default function RoutesPage() {
                     >
                       <span>
                         <strong>{route.name}</strong>
+
                         <small>
                           {new Date(
                             `${route.date}T12:00:00`
@@ -366,7 +395,9 @@ export default function RoutesPage() {
                         </small>
                       </span>
 
-                      <small>{route.stops.length} visitas</small>
+                      <small>
+                        {route.stops.length} visitas
+                      </small>
                     </button>
                   ))
                 )}
@@ -378,10 +409,14 @@ export default function RoutesPage() {
 
                   <button
                     className="routes-text-button"
-                    onClick={() => setShowClientList(!showClientList)}
+                    onClick={() =>
+                      setShowClientList(!showClientList)
+                    }
                     disabled={!selectedRoute}
                   >
-                    {showClientList ? "Fechar busca" : "Adicionar cliente"}
+                    {showClientList
+                      ? "Fechar busca"
+                      : "Adicionar cliente"}
                   </button>
                 </div>
 
@@ -392,6 +427,7 @@ export default function RoutesPage() {
                     </Icon>
 
                     <strong>Comece criando uma rota</strong>
+
                     <p>
                       Depois você poderá adicionar clientes da sua base.
                     </p>
@@ -400,7 +436,10 @@ export default function RoutesPage() {
                   <>
                     {selectedRoute.stops.length === 0 ? (
                       <div className="routes-empty-state compact">
-                        <strong>Nenhuma parada adicionada</strong>
+                        <strong>
+                          Nenhuma parada adicionada
+                        </strong>
+
                         <p>
                           Busque clientes abaixo para montar sua rota.
                         </p>
@@ -422,14 +461,18 @@ export default function RoutesPage() {
                                 <strong>{stop.clientName}</strong>
 
                                 <small>
-                                  {stop.address.city || "Cidade não informada"}
+                                  {stop.address.city ||
+                                    "Cidade não informada"}
+
                                   {stop.address.state
                                     ? ` - ${stop.address.state}`
                                     : ""}
                                 </small>
 
                                 <small>
-                                  {stop.address.street || "Endereço não informado"}
+                                  {stop.address.street ||
+                                    "Endereço não informado"}
+
                                   {stop.address.number
                                     ? `, ${stop.address.number}`
                                     : ""}
@@ -437,7 +480,9 @@ export default function RoutesPage() {
 
                                 <div className="routes-stop-actions">
                                   <button
-                                    onClick={() => moveStop(stop.id, -1)}
+                                    onClick={() =>
+                                      moveStop(stop.id, -1)
+                                    }
                                     disabled={index === 0}
                                     aria-label="Mover parada para cima"
                                   >
@@ -447,9 +492,12 @@ export default function RoutesPage() {
                                   </button>
 
                                   <button
-                                    onClick={() => moveStop(stop.id, 1)}
+                                    onClick={() =>
+                                      moveStop(stop.id, 1)
+                                    }
                                     disabled={
-                                      index === selectedRoute.stops.length - 1
+                                      index ===
+                                      selectedRoute.stops.length - 1
                                     }
                                     aria-label="Mover parada para baixo"
                                   >
@@ -460,7 +508,9 @@ export default function RoutesPage() {
 
                                   <button
                                     className="remove"
-                                    onClick={() => removeStop(stop.id)}
+                                    onClick={() =>
+                                      removeStop(stop.id)
+                                    }
                                     aria-label="Remover parada"
                                   >
                                     <Icon size={15}>
@@ -482,14 +532,21 @@ export default function RoutesPage() {
                           type="search"
                           placeholder="Buscar por nome ou documento..."
                           value={search}
-                          onChange={(event) => setSearch(event.target.value)}
+                          onChange={(event) =>
+                            setSearch(event.target.value)
+                          }
                         />
 
                         <select
                           value={cityFilter}
-                          onChange={(event) => setCityFilter(event.target.value)}
+                          onChange={(event) =>
+                            setCityFilter(event.target.value)
+                          }
                         >
-                          <option value="Todas">Todas as cidades</option>
+                          <option value="Todas">
+                            Todas as cidades
+                          </option>
+
                           {cities.map((city) => (
                             <option key={city} value={city}>
                               {city}
@@ -503,7 +560,10 @@ export default function RoutesPage() {
                             setSegmentFilter(event.target.value)
                           }
                         >
-                          <option value="Todos">Todos os segmentos</option>
+                          <option value="Todos">
+                            Todos os segmentos
+                          </option>
+
                           {segments.map((segment) => (
                             <option key={segment} value={segment}>
                               {segment}
@@ -517,7 +577,9 @@ export default function RoutesPage() {
                             setStatusFilter(event.target.value)
                           }
                         >
-                          <option value="Todos">Todos os status</option>
+                          <option value="Todos">
+                            Todos os status
+                          </option>
                           <option value="Ativo">Ativo</option>
                           <option value="Prospect">Prospect</option>
                           <option value="Inativo">Inativo</option>
@@ -534,6 +596,7 @@ export default function RoutesPage() {
                               >
                                 <span>
                                   <strong>{client.name}</strong>
+
                                   <small>
                                     {client.city} · {client.segment}
                                   </small>

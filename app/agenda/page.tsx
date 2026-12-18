@@ -4,6 +4,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
+import Modal from "@/components/ui/Modal";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
+import Button from "@/components/ui/Button";
 
 import {
   getActivitiesSnapshot,
@@ -232,13 +237,14 @@ export default function AgendaPage() {
               <p>Organize seus compromissos e atividades comerciais.</p>
             </div>
 
-            <button
-              type="button"
-              className="primary-button"
-              onClick={openNewActivity}
-            >
-              + Nova atividade
-            </button>
+            <Button
+  type="button"
+  variant="primary"
+  onClick={openNewActivity}
+  leftIcon={<span>+</span>}
+>
+  Nova atividade
+</Button>
           </div>
 
           <div className="agenda-overview">
@@ -367,31 +373,34 @@ export default function AgendaPage() {
                         )}
                       </div>
 
-                      <div className="agenda-item-actions">
-                        <button
-                          type="button"
-                          onClick={() => toggleStatus(activity)}
-                        >
-                          {activity.status === "Pendente"
-                            ? "Concluir"
-                            : "Reabrir"}
-                        </button>
+<div className="agenda-item-actions">
+  <Button
+    type="button"
+    variant="secondary"
+    size="sm"
+    onClick={() => toggleStatus(activity)}
+  >
+    {activity.status === "Pendente" ? "Concluir" : "Reabrir"}
+  </Button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(activity)}
-                        >
-                          Editar
-                        </button>
+  <Button
+    type="button"
+    variant="ghost"
+    size="sm"
+    onClick={() => handleEdit(activity)}
+  >
+    Editar
+  </Button>
 
-                        <button
-                          type="button"
-                          className="delete"
-                          onClick={() => handleDelete(activity)}
-                        >
-                          Excluir
-                        </button>
-                      </div>
+  <Button
+    type="button"
+    variant="danger"
+    size="sm"
+    onClick={() => handleDelete(activity)}
+  >
+    Excluir
+  </Button>
+</div>
                     </article>
                   );
                 })}
@@ -401,127 +410,107 @@ export default function AgendaPage() {
         </section>
       </main>
 
-      {modalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h2>
-                {editingId !== null ? "Editar atividade" : "Nova atividade"}
-              </h2>
+     
+<Modal
+  open={modalOpen}
+  onClose={() => setModalOpen(false)}
+  title={editingId !== null ? "Editar atividade" : "Nova atividade"}
+>
+ 
+<form onSubmit={handleSubmit}>
+  <Input
+    label="Título"
+    required
+    value={form.title}
+    onChange={(event) =>
+      setForm({ ...form, title: event.target.value })
+    }
+    placeholder="Ex.: Visitar cliente"
+  />
 
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Fechar"
-              >
-                ×
-              </button>
-            </div>
+  <Select
+    label="Tipo de atividade"
+    value={form.type}
+    onChange={(event) =>
+      setForm({
+        ...form,
+        type: event.target.value as Activity["type"],
+      })
+    }
+  >
+    <option value="Visita">Visita</option>
+    <option value="Ligação">Ligação</option>
+    <option value="Reunião">Reunião</option>
+    <option value="Tarefa">Tarefa</option>
+  </Select>
 
-            <form onSubmit={handleSubmit}>
-              <label>
-                Título
-                <input
-                  required
-                  value={form.title}
-                  onChange={(event) =>
-                    setForm({ ...form, title: event.target.value })
-                  }
-                  placeholder="Ex.: Visitar cliente"
-                />
-              </label>
+  <Select
+    label="Cliente (opcional)"
+    value={form.client}
+    onChange={(event) =>
+      setForm({ ...form, client: event.target.value })
+    }
+  >
+    <option value="">Sem cliente vinculado</option>
 
-              <label>
-                Tipo de atividade
-                <select
-                  value={form.type}
-                  onChange={(event) =>
-                    setForm({
-                      ...form,
-                      type: event.target.value as Activity["type"],
-                    })
-                  }
-                >
-                  <option value="Visita">Visita</option>
-                  <option value="Ligação">Ligação</option>
-                  <option value="Reunião">Reunião</option>
-                  <option value="Tarefa">Tarefa</option>
-                </select>
-              </label>
+    {clientOptions.map((client) => (
+      <option key={client.id} value={client.name}>
+        {client.name}
+      </option>
+    ))}
+  </Select>
 
-              <label>
-                Cliente (opcional)
-                <select
-                  value={form.client}
-                  onChange={(event) =>
-                    setForm({ ...form, client: event.target.value })
-                  }
-                >
-                  <option value="">Sem cliente vinculado</option>
+  <div className="form-row">
+    <Input
+      label="Data"
+      type="date"
+      required
+      value={form.date}
+      onChange={(event) =>
+        setForm({ ...form, date: event.target.value })
+      }
+    />
 
-                  {clientOptions.map((client) => (
-                    <option key={client.id} value={client.name}>
-                      {client.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+    <Input
+      label="Horário"
+      type="time"
+      value={form.time}
+      onChange={(event) =>
+        setForm({ ...form, time: event.target.value })
+      }
+    />
+  </div>
 
-              <div className="form-row">
-                <label>
-                  Data
-                  <input
-                    type="date"
-                    required
-                    value={form.date}
-                    onChange={(event) =>
-                      setForm({ ...form, date: event.target.value })
-                    }
-                  />
-                </label>
+  <Textarea
+    label="Descrição"
+    value={form.description}
+    onChange={(event) =>
+      setForm({ ...form, description: event.target.value })
+    }
+    placeholder="Detalhes da atividade..."
+    rows={3}
+  />
 
-                <label>
-                  Horário
-                  <input
-                    type="time"
-                    value={form.time}
-                    onChange={(event) =>
-                      setForm({ ...form, time: event.target.value })
-                    }
-                  />
-                </label>
-              </div>
+<div className="modal-actions">
+  <Button
+    type="button"
+    variant="secondary"
+    onClick={() => setModalOpen(false)}
+  >
+    Cancelar
+  </Button>
 
-              <label>
-                Descrição
-                <textarea
-                  value={form.description}
-                  onChange={(event) =>
-                    setForm({ ...form, description: event.target.value })
-                  }
-                  placeholder="Detalhes da atividade..."
-                  rows={3}
-                />
-              </label>
-
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                >
-                  Cancelar
-                </button>
-
-                <button type="submit" className="primary-button">
-                  {editingId !== null
-                    ? "Salvar alterações"
-                    : "Cadastrar atividade"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+  <Button
+    type="submit"
+    variant="primary"
+  >
+    {editingId !== null
+      ? "Salvar alterações"
+      : "Cadastrar atividade"}
+  </Button>
+</div>
+</form>
+</Modal>
     </div>
   );
 }
