@@ -1,9 +1,9 @@
 
 "use client";
 
+import AppLayout from "@/components/layout/AppLayout";
+
 import { useEffect, useMemo, useRef, useState } from "react";
-import Sidebar from "../../components/layout/Sidebar";
-import Topbar from "../../components/layout/Topbar";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
@@ -623,11 +623,9 @@ export default function ClientesPage() {
   }
 
   return (
-    <div className="app-shell">
-      <Sidebar />
+    <AppLayout title="Clientes">
 
-      <main className="main-area">
-        <Topbar title="Clientes" />
+
 
         <div className="dashboard-content clients-page">
           <section className="clients-heading">
@@ -778,9 +776,8 @@ export default function ClientesPage() {
             </div>
           </section>
         </div>
-      </main>
 
-     
+
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -1024,6 +1021,6 @@ export default function ClientesPage() {
 </div>
         </form>
       </Modal>
-    </div>
+    </AppLayout>
   );
 }

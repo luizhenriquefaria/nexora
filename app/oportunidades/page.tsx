@@ -1,8 +1,8 @@
 "use client";
 
+import AppLayout from "@/components/layout/AppLayout";
+
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Sidebar from "@/components/layout/Sidebar";
-import Topbar from "@/components/layout/Topbar";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -255,11 +255,9 @@ export default function OpportunitiesPage() {
     .reduce((sum, item) => sum + item.potentialAmountCents, 0);
 
   return (
-    <div className="app-shell">
-      <Sidebar />
+    <AppLayout title="Oportunidades">
 
-      <main className="main-content">
-        <Topbar title="Oportunidades" />
+
 
         <section className="page-content opportunities-page">
           <div className="page-heading">
@@ -437,7 +435,6 @@ export default function OpportunitiesPage() {
             )}
           </section>
         </section>
-      </main>
 
       <Modal
         open={modalOpen}
@@ -641,6 +638,6 @@ export default function OpportunitiesPage() {
           </div>
         )}
       </Modal>
-    </div>
+    </AppLayout>
   );
 }

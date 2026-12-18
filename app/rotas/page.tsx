@@ -1,11 +1,11 @@
 
 "use client";
 
+import AppLayout from "@/components/layout/AppLayout";
+
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 
-import Sidebar from "@/components/layout/Sidebar";
-import Topbar from "@/components/layout/Topbar";
 import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
 
@@ -269,11 +269,9 @@ export default function RoutesPage() {
   }
 
   return (
-    <div className="app-shell">
-      <Sidebar />
+    <AppLayout title="Rotas e visitas">
 
-      <main className="main-content">
-        <Topbar title="Rotas e visitas" />
+
 
         <div className="page-content routes-page">
           <div className="routes-header">
@@ -617,8 +615,7 @@ export default function RoutesPage() {
             </aside>
           </div>
         </div>
-      </main>
-    </div>
+    </AppLayout>
   );
 }
 

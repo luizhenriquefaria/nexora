@@ -1,5 +1,4 @@
-﻿import Sidebar from "../components/layout/Sidebar";
-import Topbar from "../components/layout/Topbar";
+import AppLayout from "@/components/layout/AppLayout";
 
 import Welcome from "../components/dashboard/Welcome";
 import MetricsGrid from "../components/dashboard/MetricsGrid";
@@ -11,11 +10,9 @@ import OpportunitiesTable from "../components/dashboard/OpportunitiesTable";
 
 export default function Home() {
   return (
-    <div className="app-shell">
-      <Sidebar />
+    <AppLayout title="Visão geral">
 
-      <main className="main-area">
-        <Topbar />
+
 
         <div className="dashboard-content">
           <Welcome />
@@ -39,7 +36,6 @@ export default function Home() {
             <span>Todos os dados exibidos são ilustrativos.</span>
           </footer>
         </div>
-      </main>
-    </div>
+    </AppLayout>
   );
 }

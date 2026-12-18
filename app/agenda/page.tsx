@@ -1,9 +1,9 @@
 
 "use client";
 
+import AppLayout from "@/components/layout/AppLayout";
+
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Sidebar from "@/components/layout/Sidebar";
-import Topbar from "@/components/layout/Topbar";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -223,11 +223,9 @@ export default function AgendaPage() {
   });
 
   return (
-    <div className="app-shell">
-      <Sidebar />
+    <AppLayout title="Agenda">
 
-      <main className="main-content">
-        <Topbar title="Agenda" />
+
 
         <section className="page-content">
           <div className="page-heading">
@@ -408,15 +406,14 @@ export default function AgendaPage() {
             )}
           </section>
         </section>
-      </main>
 
-     
+
 <Modal
   open={modalOpen}
   onClose={() => setModalOpen(false)}
   title={editingId !== null ? "Editar atividade" : "Nova atividade"}
 >
- 
+
 <form onSubmit={handleSubmit}>
   <Input
     label="Título"
@@ -511,6 +508,6 @@ export default function AgendaPage() {
 </div>
 </form>
 </Modal>
-    </div>
+    </AppLayout>
   );
 }

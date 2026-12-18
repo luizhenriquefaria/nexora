@@ -2425,3 +2425,65 @@ td { font-size: 13px; }
   }
   .opportunity-actions { justify-content: flex-start; }
 }
+
+/* ========================================
+   NEXORA — LAYOUT RESPONSIVO COMPARTILHADO
+   ======================================== */
+
+.main-area,
+.main-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.mobile-navigation {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-navigation {
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
+    background: #142119;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-navigation-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 1px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .mobile-navigation-item.active {
+    color: var(--gold);
+  }
+
+  .mobile-navigation-icon {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .mobile-navigation-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+}
