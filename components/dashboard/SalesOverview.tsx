@@ -1,103 +1,71 @@
+"use client";
+
+import Link from "next/link";
+import { useDashboardData } from "./useDashboardData";
+
+const stages = [
+  "Identificada",
+  "Primeiro contato",
+  "Em negociação",
+  "Orçamento enviado",
+];
+
 export default function SalesOverview() {
+  const { opportunities } = useDashboardData();
+
+  const active = opportunities.filter(
+    (item) => !item.deletedAt && stages.includes(item.stage)
+  );
+
+  const counts = stages.map((stage) => ({
+    stage,
+    count: active.filter((item) => item.stage === stage).length,
+  }));
+
+  const max = Math.max(1, ...counts.map((item) => item.count));
+
   return (
     <article className="panel sales-panel">
       <div className="panel-header">
         <div>
-          <h2>Evolução de vendas</h2>
-          <p>Acompanhe o desempenho ao longo do tempo.</p>
-        </div>
-        <button className="select-button">
-          Últimos 7 meses <span>⌄</span>
-        </button>
-      </div>
-
-      <div className="chart-legend">
-        <span>
-          <i className="legend-current" /> Este ano
-        </span>
-        <span>
-          <i className="legend-previous" /> Ano anterior
-        </span>
-      </div>
-
-      <div className="chart">
-        <div className="chart-y-labels">
-          <span>50 mil</span>
-          <span>40 mil</span>
-          <span>30 mil</span>
-          <span>20 mil</span>
-          <span>10 mil</span>
-          <span>0</span>
+          <h2>Funil de oportunidades</h2>
+          <p>Distribuição das negociações por etapa.</p>
         </div>
 
-        <div className="chart-plot">
-          <div className="chart-gridlines">
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
+        <Link href="/oportunidades" className="text-action">
+          Ver funil →
+        </Link>
+      </div>
+
+      <div className="funnel-summary">
+        <strong>{active.length}</strong>
+        <span>oportunidades em andamento</span>
+      </div>
+
+      <div className="funnel-list">
+        {counts.map((item, index) => (
+          <div className="funnel-item" key={item.stage}>
+            <div className="funnel-label">
+              <span>{item.stage}</span>
+              <strong>{item.count}</strong>
+            </div>
+
+            <div className="funnel-track">
+              <span
+                className={`funnel-bar funnel-bar-${index + 1}`}
+                style={{ width: `${(item.count / max) * 100}%` }}
+              />
+            </div>
           </div>
-
-          <svg
-            viewBox="0 0 620 190"
-            preserveAspectRatio="none"
-            className="chart-svg"
-            role="img"
-            aria-label="Gráfico ilustrativo de evolução de vendas"
-          >
-            <defs>
-              <linearGradient id="salesFill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="#8da88d" stopOpacity=".25" />
-                <stop offset="100%" stopColor="#8da88d" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
-            <path
-              d="M0 150 C35 140 45 125 88 132 S145 115 176 120 S235 83 264 101 S320 90 352 83 S410 95 440 66 S495 70 528 45 S585 48 620 20 L620 190 L0 190 Z"
-              fill="url(#salesFill)"
-            />
-
-            <path
-              d="M0 150 C35 140 45 125 88 132 S145 115 176 120 S235 83 264 101 S320 90 352 83 S410 95 440 66 S495 70 528 45 S585 48 620 20"
-              fill="none"
-              stroke="#8da88d"
-              strokeWidth="3"
-              vectorEffect="non-scaling-stroke"
-            />
-
-            <path
-              d="M0 166 C35 155 55 160 88 150 S145 143 176 150 S235 130 264 139 S320 125 352 132 S410 115 440 120 S495 100 528 110 S585 95 620 90"
-              fill="none"
-              stroke="#66716a"
-              strokeWidth="2"
-              strokeDasharray="5 6"
-              vectorEffect="non-scaling-stroke"
-            />
-
-            <circle
-              cx="620"
-              cy="20"
-              r="5"
-              fill="#d9a31a"
-              stroke="#1c2922"
-              strokeWidth="3"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          <div className="chart-x-labels">
-            <span>Jun</span>
-            <span>Jul</span>
-            <span>Ago</span>
-            <span>Set</span>
-            <span>Out</span>
-            <span>Nov</span>
-            <span>Dez</span>
-          </div>
-        </div>
+        ))}
       </div>
+
+      {active.length === 0 && (
+        <div className="dashboard-empty">
+          Nenhuma oportunidade em andamento.
+          <Link href="/oportunidades">Cadastrar oportunidade</Link>
+        </div>
+      )}
     </article>
   );
 }

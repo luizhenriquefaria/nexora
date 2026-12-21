@@ -63,7 +63,7 @@ export default function Welcome() {
         </div>
 
         <h1>
-          {greeting}, Luiz <span>✳</span>
+          {greeting} <span>✳</span>
         </h1>
 
         <p>

@@ -2685,3 +2685,236 @@ td { font-size: 13px; }
     font-size: 9px;
   }
 }
+
+
+/* Dashboard operacional — dados reais dos módulos */
+.dashboard-metric-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .18s ease, transform .18s ease;
+}
+
+.dashboard-metric-link:hover {
+  border-color: rgba(217,163,26,.35);
+  transform: translateY(-2px);
+}
+
+.dashboard-metric-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.funnel-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 25px 0 20px;
+}
+
+.funnel-summary strong {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.funnel-summary span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.funnel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.funnel-label,
+.client-status-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.funnel-label span,
+.client-status-heading span {
+  color: #b6c0b5;
+}
+
+.funnel-label strong,
+.client-status-heading strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.funnel-track,
+.client-status-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #34453a;
+}
+
+.funnel-bar,
+.client-status-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width .25s ease;
+}
+
+.funnel-bar-1 { background: #8da88d; }
+.funnel-bar-2 { background: #80a9c5; }
+.funnel-bar-3 { background: #d9a31a; }
+.funnel-bar-4 { background: #b49ac8; }
+
+.client-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 0;
+}
+
+.client-total strong {
+  font-size: 38px;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.client-total span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.client-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.client-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+.client-status-dot.active { background: #8da88d; }
+.client-status-dot.prospect { background: #d9a31a; }
+.client-status-dot.inactive { background: #78847b; }
+
+.client-status-track span.active { background: #8da88d; }
+.client-status-track span.prospect { background: #d9a31a; }
+.client-status-track span.inactive { background: #78847b; }
+
+.dashboard-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 22px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.dashboard-empty a,
+.radar-footer a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+.attention-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 17px;
+}
+
+.attention-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.attention-item:last-child {
+  border-bottom: 0;
+}
+
+.attention-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.attention-item-main strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attention-item-main span,
+.attention-item-main small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.attention-tag {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(217,163,26,.12);
+  color: #e2bd5d;
+  font-size: 10px;
+}
+
+.attention-tag.overdue {
+  background: rgba(190,103,83,.13);
+  color: #e1a28f;
+}
+
+.attention-empty {
+  min-height: 130px;
+  justify-content: center;
+}
+
+.attention-empty strong {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.radar-footer {
+  flex-wrap: wrap;
+}
+
+.table-empty {
+  padding: 28px 12px;
+}
+
+@media (max-width: 760px) {
+  .funnel-summary {
+    margin: 20px 0 17px;
+  }
+
+  .funnel-summary strong {
+    font-size: 29px;
+  }
+
+  .funnel-label,
+  .client-status-heading {
+    font-size: 12px;
+  }
+
+  .attention-item-main strong {
+    font-size: 12px;
+  }
+}
